@@ -1,5 +1,5 @@
 // تطبيق دفتر المحاسبة — يحفظ ملفات البرنامج على الجهاز ليفتح بدون إنترنت
-const CACHE = 'sahm-saas-test-v18';
+const CACHE = 'sahm-saas-test-v20';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const CDN = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -14,6 +14,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   // ملفات البرنامج: من الإنترنت أولًا (لتصل التحديثات)، ومن الجهاز عند انقطاع الاتصال
+  if (u.origin === location.origin && u.pathname.endsWith('.apk')) return; // ملف التطبيق يُحمّل مباشرة دون حفظ
   if (u.origin === location.origin) {
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
       .catch(() => caches.match(r).then(m => m || caches.match('./index.html'))));
