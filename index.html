@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var __l=localStorage.getItem("lang");if(__l&&__l!=="ar")document.write('<script src="i18n.js"><\/script>')}catch(e){}</script>
 <title>منصة سهم الأمان المحاسبية</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141210">
@@ -251,7 +252,7 @@ body.touch .pos{grid-template-columns:minmax(0,1fr) 420px}@media(max-width:1000p
 .gate[hidden],.nav a[hidden],.gate .box[hidden],.gate a[hidden]{display:none}
 .gate .box{width:min(400px,100%);display:grid;gap:14px}
 .gate img{display:block;max-width:220px;margin:0 auto 4px}
-.gate h2{text-align:center}.gate-app{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(460px,100%);margin-top:12px}.gate-app[hidden]{display:none}.gate-app .box{width:100%}
+.gate h2{text-align:center}.langbox{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin:6px 0 0}.langbox select{font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.nav .langbox{padding:0 14px 8px;color:inherit;opacity:.85}.nav .langbox select{background:transparent;color:inherit;border-color:rgba(255,255,255,.25)}.nav .langbox option{color:#111}.gate-lang{margin-top:14px}.gate-app{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(460px,100%);margin-top:12px}.gate-app[hidden]{display:none}.gate-app .box{width:100%}
 #pinbox{width:min(460px,100%);text-align:center}.pin-u{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.pin-u .pu{position:relative;font:inherit;display:grid;justify-items:center;gap:8px;padding:16px 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}.pin-u .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700}.pin-u .rm{position:absolute;top:4px;inset-inline-end:4px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;width:28px;height:28px}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin:6px 0 2px;min-height:22px}.pin-dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}.pin-dots i.f{background:var(--ink)}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pin-pad button{font:inherit;font-size:28px;font-weight:600;min-height:68px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;touch-action:manipulation}.pin-pad button:active{transform:scale(.96)}.pin-pad .sm{font-size:16px}
@@ -273,7 +274,7 @@ body.touch .pos{grid-template-columns:minmax(0,1fr) 420px}@media(max-width:1000p
 <body>
 <div class="app">
   <nav class="nav" id="nav" aria-label="الأقسام">
-    <div class="brand"><b>دفتر المحاسبة</b><span>فواتير · مخزون · ضريبة</span></div>
+    <div class="brand"><b>دفتر المحاسبة</b><span>فواتير · مخزون · ضريبة</span></div><label class="langbox" data-noi18n>🌐 <select class="langsel" aria-label="Language"></select></label>
   </nav>
   <main>
     <div id="sub"></div>
@@ -281,7 +282,7 @@ body.touch .pos{grid-template-columns:minmax(0,1fr) 420px}@media(max-width:1000p
     <div id="view"><p class="empty">جارٍ التحميل…</p></div>
   </main>
 </div>
-<div class="gate" id="gate"><form class="box" id="loginf" autocomplete="on"><img id="gate-logo" alt=""><h2>دفتر المحاسبة</h2><label><span>البريد الإلكتروني</span><input id="lg-email" type="email" dir="ltr" autocomplete="username" required></label><label><span>كلمة المرور</span><input id="lg-pass" type="password" dir="ltr" autocomplete="current-password" required></label><p id="gate-msg" role="alert"></p><button class="btn" type="submit">دخول</button><a href="#" id="lg-forgot" class="hint" style="text-align:center">نسيت كلمة المرور</a><a href="#" id="lg-topin" class="hint" style="text-align:center" hidden>دخول الكاشير برمز PIN</a></form><div class="box" id="pinbox" hidden></div><div class="gate-app" id="gate-app" hidden></div></div>
+<div class="gate" id="gate"><form class="box" id="loginf" autocomplete="on"><img id="gate-logo" alt=""><h2>دفتر المحاسبة</h2><label><span>البريد الإلكتروني</span><input id="lg-email" type="email" dir="ltr" autocomplete="username" required></label><label><span>كلمة المرور</span><input id="lg-pass" type="password" dir="ltr" autocomplete="current-password" required></label><p id="gate-msg" role="alert"></p><button class="btn" type="submit">دخول</button><a href="#" id="lg-forgot" class="hint" style="text-align:center">نسيت كلمة المرور</a><a href="#" id="lg-topin" class="hint" style="text-align:center" hidden>دخول الكاشير برمز PIN</a></form><div class="box" id="pinbox" hidden></div><label class="langbox gate-lang" data-noi18n>🌐 <select class="langsel" aria-label="Language"></select></label><div class="gate-app" id="gate-app" hidden></div></div>
 <div class="modal" id="modal" hidden></div>
 <div id="ask" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1279,6 +1280,7 @@ function zHTML(day){const z=posZ(day),c=cfg(),w=+c.paper||80;return`<!DOCTYPE ht
 const TOUCH=()=>{const m=posLS('touch');return m==='on'||(m!=='off'&&matchMedia('(pointer:coarse)').matches)};
 const devPrefix=()=>(posLS('prefix')||'').trim();
 let DIP=null,PADT=null,PADCB=null;
+(function(){const LS=window.APP_LANGS||{ar:['العربية'],en:['English'],fr:['Français'],ur:['اردو'],hi:['हिन्दी'],bn:['বাংলা']},cur=window.APP_LANG||'ar';document.querySelectorAll('.langsel').forEach(sel=>{sel.innerHTML=Object.entries(LS).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v[0]}</option>`).join('');sel.onchange=()=>{try{localStorage.setItem('lang',sel.value)}catch(_){}location.reload()}})})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;schedule();gateApp()});
 let APK='';
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
