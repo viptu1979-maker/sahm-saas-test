@@ -346,7 +346,7 @@ async function del(col,id){if(!db){delete S[col][id];persist();schedule();return
 function banner(t){$('#banner').textContent=t}
 let ME=null,ROLE='viewer',unsubs=[],USERS={},idleT=null;
 const RL={admin:'مدير',accountant:'محاسب',cashier:'كاشير',viewer:'مشاهد'};
-const ADMINV=['setup','import','users','platform'];
+const ADMINV=['setup','import','users','platform','staff'];
 function fbErr(e){const c=(e&&e.code)||'';return({'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/wrong-password':'البريد أو كلمة المرور غير صحيحة','auth/user-not-found':'البريد أو كلمة المرور غير صحيحة','auth/invalid-login-credentials':'البريد أو كلمة المرور غير صحيحة','auth/too-many-requests':'محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة','auth/network-request-failed':'لا يوجد اتصال بالإنترنت','auth/email-already-in-use':'هذا البريد مسجّل لحساب آخر','auth/weak-password':'كلمة المرور ضعيفة — 6 أحرف على الأقل','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/user-disabled':'هذا الحساب معطّل','permission-denied':'لا تملك صلاحية لهذا الإجراء','max':MAXMSG(),'seats':'عدّاد المستخدمين لحسابكم غير مهيّأ بعد — تواصل مع مزوّد الخدمة'})[c]||('خطأ: '+(c||(e&&e.message)||''))}
 function gateMsg(t){$('#gate-msg').textContent=t;const m=$('#pin-msg');if(m)m.textContent=t;if(t&&PIN.busy){PIN.busy=0;PIN.v='';drawPin(t)}}
 function showGate(){gateApp();$('#gate').hidden=false;document.body.classList.add('lock');const L=pinList(),useP=L.length&&sessionStorage.getItem('lgform')!=='1';$('#loginf').hidden=!!useP;$('#pinbox').hidden=!useP;$('#lg-topin').hidden=!L.length;if(useP){PIN.u=null;PIN.v='';drawPin()}}
@@ -366,7 +366,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   const pu=t.closest('[data-pu]');if(pu){PIN.u=pinList()[+pu.dataset.pu]||null;PIN.v='';drawPin();return}const k=t.closest('[data-pk]');if(k){e.preventDefault();pinKey(k.dataset.pk)}});
 addEventListener('keydown',e=>{if($('#gate').hidden||$('#pinbox').hidden||!PIN.u)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='Enter'){e.preventDefault();pinKey('ok')}else if(e.key==='Escape')pinKey('back')});
 function hideGate(){$('#gate').hidden=true;gateMsg('');document.body.classList.remove('lock')}
-function applyRole(){document.body.classList.toggle('cashier',ROLE==='cashier');document.body.classList.toggle('ro',ROLE==='viewer'||EXP());document.body.classList.toggle('nadm',ROLE!=='admin');document.querySelectorAll('[data-nav]').forEach(a=>a.hidden=(ADMINV.includes(a.dataset.nav)&&ROLE!=='admin')||(a.dataset.nav==='platform'&&!SUPER())||(ROLE==='cashier'&&a.dataset.nav!=='pos')||!VOK(a.dataset.nav));route()}
+function applyRole(){document.body.classList.toggle('cashier',ROLE==='cashier');document.body.classList.toggle('ro',ROLE==='viewer'||EXP());document.body.classList.toggle('nadm',ROLE!=='admin');document.querySelectorAll('[data-nav]').forEach(a=>a.hidden=(ADMINV.includes(a.dataset.nav)&&ROLE!=='admin')||(a.dataset.nav==='platform'&&!SUPER())||(a.dataset.nav==='staff'&&!HRC)||(ROLE==='cashier'&&a.dataset.nav!=='pos')||!VOK(a.dataset.nav));route()}
 function stopData(){resetData();TENS={};ALLU={};PLAT={};HRS={};SYNCED=0;T='';HOME='';ME=null;ROLE='viewer';mode='loading';clearTimeout(idleT);closeModal();$('#ask').hidden=true;banner('');schedule()}
 function bump(){clearTimeout(idleT);if(ME)idleT=setTimeout(()=>{firebase.auth().signOut();gateMsg('تم تسجيل خروجك تلقائيًا بعد '+(window.IDLE_MINUTES||10)+' دقائق من عدم النشاط.')},(window.IDLE_MINUTES||10)*6e4)}
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
@@ -377,8 +377,8 @@ function startData(){const timer=setTimeout(()=>{if(mode==='loading')banner('ت�
   unsubs.push(db.doc(TP()+'seats/main').onSnapshot(s=>{SEATS=s.exists?s.data():null;schedule()},()=>{}));
   unsubs.push(db.doc(TP()+'settings/main').onSnapshot({includeMetadataChanges:true},s=>{S.settings=s.exists?{...s.data()}:{};if(!f0&&!s.metadata.fromCache){f0=1;ready()}schedule()},onErr));
   CL.forEach(c=>{let f=0;unsubs.push(db.collection(TP()+c).onSnapshot({includeMetadataChanges:true},q=>{const o={};q.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});S[c]=o;if(!f&&!q.metadata.fromCache){f=1;ready()}schedule()},c==='sessions'?(()=>{if(!f){f=1;ready()}}):onErr))});
-  HRP={};HRC='';if(HRLU){HRLU();HRLU=null}HRL=null;if((ROLE==='admin'||SUPER())&&FEAT('finance')){unsubs.push(db.collection('hrPost').where('tid','==',T).onSnapshot(q=>{HRP={};q.docs.forEach(d=>HRP[d.id]={...d.data(),id:d.id});hrAuto();schedule()},()=>{}))}
-  if(ROLE==='admin')unsubs.push(db.collection('users').where('tenant','==',T).onSnapshot(q=>{USERS={};q.docs.forEach(d=>USERS[d.id]={...d.data(),id:d.id});schedule()},()=>{}));
+  HRP={};HRC='';if(HRLU){HRLU();HRLU=null}if(HREU){HREU();HREU=null}HRL=null;HRE=null;if((ROLE==='admin'||SUPER())&&FEAT('finance')){unsubs.push(db.collection('hrPost').where('tid','==',T).onSnapshot(q=>{HRP={};q.docs.forEach(d=>HRP[d.id]={...d.data(),id:d.id});hrAuto();schedule()},()=>{}))}
+  if(ROLE==='admin')unsubs.push(db.collection('users').where('tenant','==',T).onSnapshot(q=>{USERS={};q.docs.forEach(d=>USERS[d.id]={...d.data(),id:d.id});staffSync();schedule()},()=>{}));
   if(SUPER()){unsubs.push(db.collection('hrSubs').onSnapshot(q=>{HRS={};q.docs.forEach(d=>HRS[d.id]={...d.data(),id:d.id});schedule()},()=>{}));unsubs.push(db.collection('tenants').onSnapshot({includeMetadataChanges:true},q=>{TENS={};q.docs.forEach(d=>TENS[d.id]={...d.data(),id:d.id});if(!q.metadata.fromCache)Object.defineProperty(TENS,'__ok',{value:1});syncSeats();schedule()},()=>{}));unsubs.push(db.collection('users').onSnapshot({includeMetadataChanges:true},q=>{ALLU={};q.docs.forEach(d=>ALLU[d.id]={...d.data(),id:d.id});if(!q.metadata.fromCache)Object.defineProperty(ALLU,'__ok',{value:1});syncSeats();schedule()},()=>{}))}
   bump()}
 async function init(){const C=window.FIREBASE_CONFIG||{};showGate();$('#gate-logo').src=DEFAULT_LOGO;
@@ -463,7 +463,7 @@ function stmtBody(col,id){const c=cfg(),isC=col==='customers',p=S[col][id]||{};c
   <table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${rows||'<tr><td colspan="5">لا توجد حركات</td></tr>'}</tbody></table></div>`}
 
 /* ---------- الشاشات ---------- */
-const NAV=[['platform','لوحة المنصة'],['dashboard','الرئيسية'],['pos','نقطة البيع'],['invoices','الفواتير'],['quotes','عروض الأسعار'],['purchases','المشتريات'],['products','المخزون والأصناف'],['customers','العملاء'],['suppliers','الموردون'],['maint','الصيانة والمواعيد'],['expenses','المصروفات'],['reports','التقارير المالية'],['finance','المحاسبة والقيود'],['import','استيراد البيانات'],['users','المستخدمون'],['setup','الإعدادات']];
+const NAV=[['platform','لوحة المنصة'],['dashboard','الرئيسية'],['pos','نقطة البيع'],['invoices','الفواتير'],['quotes','عروض الأسعار'],['purchases','المشتريات'],['products','المخزون والأصناف'],['customers','العملاء'],['suppliers','الموردون'],['maint','الصيانة والمواعيد'],['expenses','المصروفات'],['reports','التقارير المالية'],['finance','المحاسبة والقيود'],['import','استيراد البيانات'],['users','المستخدمون'],['staff','الموظفون'],['setup','الإعدادات']];
 $('#nav').insertAdjacentHTML('beforeend',NAV.map(([k,l])=>`<a href="#${k}" data-nav="${k}">${l}</a>`).join('')+'<a href="#" class="out" data-act="logout">تسجيل الخروج</a>');
 const monthKey=(o)=>{const d=new Date();const x=new Date(d.getFullYear(),d.getMonth()-o,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
 
@@ -554,7 +554,7 @@ function vSetup(){const c=cfg();const F=[['name','اسم المنشأة (عرب�
   <div class="panel mt"><h3>تثبيت البرنامج كتطبيق على التابلت</h3><ol class="steps"><li><b>أندرويد (Chrome):</b> افتح رابط البرنامج، ثم القائمة ⋮ ← <b>تثبيت التطبيق</b> أو «إضافة إلى الشاشة الرئيسية». ${DIP?'<button type="button" class="btn sm" data-act="install">تثبيت الآن</button>':''}</li><li><b>آيباد (Safari):</b> افتح الرابط في Safari، ثم زر المشاركة ⬆ ← <b>إضافة إلى الشاشة الرئيسية</b>.</li><li>تظهر أيقونة «سهم الأمان» على الشاشة، ويفتح البرنامج بملء الشاشة بدون شريط المتصفح.</li></ol></div>
   <div class="panel mt"><h3>النسخ الاحتياطي</h3><p class="hint" style="margin-top:0">نزّل نسخة كاملة من بياناتك كملف JSON، أو استرجع نسخة سابقة (تُضاف السجلات وتُستبدل المتطابقة).</p><div class="acts"><button class="btn dark" data-act="exportJson">تنزيل نسخة احتياطية</button><label class="btn ghost" style="display:inline-flex">استرجاع نسخة<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`}
 
-const VIEWS={dashboard:vDashboard,invoices:()=>vDocs('invoices'),quotes:()=>vDocs('quotes'),purchases:()=>vDocs('purchases'),products:vProducts,customers:()=>vParties('customers'),suppliers:()=>vParties('suppliers'),expenses:vExpenses,reports:vRepHub,platform:vPlatform,pos:vPOS,finance:vFinance,maint:vMaint,import:vImport,users:vUsers,setup:vSetup};
+const VIEWS={dashboard:vDashboard,invoices:()=>vDocs('invoices'),quotes:()=>vDocs('quotes'),purchases:()=>vDocs('purchases'),products:vProducts,customers:()=>vParties('customers'),suppliers:()=>vParties('suppliers'),expenses:vExpenses,reports:vRepHub,platform:vPlatform,pos:vPOS,finance:vFinance,maint:vMaint,import:vImport,users:vUsers,staff:vStaff,setup:vSetup};
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){GLC=null;document.body.classList.toggle('posv',cur==='pos');const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
   if(cur==='setup'&&v.querySelector('#setf')&&v.contains(a)&&a.form)return;
@@ -788,6 +788,31 @@ async function setLogo(file){if(!file)return;if(file.size>8e6){toast('الصور
     try{await put('settings','main',{...S.settings,logo:d});toast('تم حفظ الشعار')}catch(_){}};
   img.onerror=()=>{URL.revokeObjectURL(url);toast('تعذّرت قراءة الصورة',1)};img.src=url}
 
+/* ---------- موظفو حضورك داخل المحاسبة + الكاشير التلقائي ---------- */
+let HRE=null,HREU=null;const STB=new Set();
+const staffList=()=>(HRE&&Array.isArray(HRE.list)?HRE.list:[]).filter(e=>e&&e.id);
+const staffUser=id=>Object.values(USERS).find(u=>u.hrEmp===id&&!u.deleted);
+const staffOn=e=>!!e&&e.status==='نشط';
+async function staffSync(){if(!db||!HRE||ROLE!=='admin'&&!SUPER()||EXP())return;const M={};staffList().forEach(e=>M[e.id]=e);
+  for(const u of Object.values(USERS)){if(!u.hrEmp||u.deleted||STB.has(u.id))continue;const e=M[u.hrEmp];STB.add(u.id);
+    try{if(u.active&&!staffOn(e))await seatTx(u.id,-1,(tx,ur)=>tx.update(ur,{active:false,hrOff:true}));
+      else if(!u.active&&u.hrOff&&staffOn(e)&&(!MAXU()||ACTIVEU()<MAXU()))await seatTx(u.id,1,(tx,ur)=>tx.update(ur,{active:true,hrOff:false}));
+      else if(e&&e.name&&e.name!==u.name)await db.doc('users/'+u.id).update({name:e.name})}catch(err){console.warn('staffSync',err)}finally{STB.delete(u.id)}}}
+function vStaff(){if(ROLE!=='admin'&&!SUPER())return'';const L=staffList().slice().sort((a,b)=>(staffOn(b)-staffOn(a))||String(a.name).localeCompare(String(b.name),'ar'));
+  const m0=monthKey(0),sales=em=>{const u=Object.values(USERS).find(x=>x.hrEmp===em&&!x.deleted),es=u?[u.email,...(u.oldEmails||[])].map(x=>String(x||'').toLowerCase()):[];return list('invoices').filter(d=>d.pos&&d.status!=='void'&&String(d.date||'').startsWith(m0)&&es.includes(String(d.cashier||'').toLowerCase()))};
+  const rows=L.map(e=>{const u=staffUser(e.id),sv=sales(e.id);return`<tr><td><b>${esc(e.name)}</b>${e.position?`<div class="hint">${esc(e.position)}</div>`:''}</td><td>${esc(e.branch||'—')}</td><td dir="ltr" style="text-align:start">${esc(e.phone||'')}</td><td>${chip(staffOn(e)?['نشط','ok']:[e.status||'غير نشط','void'])}</td>
+    <td>${u?`${chip(u.active?['كاشير ✓','ok']:['كاشير موقوف','warn'])}${u.active&&sv.length?`<div class="hint">مبيعات الشهر: ${fmt(sum(sv,d=>totals(d).total))} (${sv.length} فاتورة)</div>`:''}`:'—'}</td>
+    <td><div class="acts">${u?`<button type="button" class="btn sm ghost" data-act="rePin" data-id="${u.id}">الرقم السري</button>`:staffOn(e)&&FEAT('pos')?`<button type="button" class="btn sm" data-act="staffCash" data-id="${esc(e.id)}">تفعيل ككاشير</button>`:''}</div></td></tr>`}).join('');
+  return`<div class="top"><div><h1>الموظفون</h1><p class="sub">${HRC?`من برنامج حضورك (كود <span dir="ltr">${esc(HRC)}</span>) — تُحدَّث تلقائيًا${HRE&&HRE.at?' · آخر تحديث '+esc(String(HRE.at).slice(0,16).replace('T',' ')):''}`:'المنشأة غير مشتركة في حضورك'}</p></div></div>
+  <p class="hint">أي موظف يُضاف أو يُعدَّل في حضورك يظهر هنا تلقائيًا. فعّله ككاشير بزر واحد، ويُوقَف حسابه في نقطة البيع تلقائيًا عند إنهاء خدمته أو إيقافه في حضورك، ويعود عند إعادته.</p>
+  <div class="panel">${L.length?`<table><thead><tr><th>الموظف</th><th>الفرع</th><th>الجوال</th><th>الحالة في حضورك</th><th>نقطة البيع</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="hint" style="margin:0">${HRC?'لم تصل قائمة الموظفين بعد — افتح حضورك بحساب الأدمن مرة واحدة وتُنقل تلقائيًا.':'فعّل اشتراك حضورك لهذه المنشأة من لوحة المنصة.'}</p>`}</div>`}
+function staffCash(id){const e=staffList().find(x=>x.id===id);if(!e)return;if(!SUPER()&&MAXU()&&ACTIVEU()>=MAXU()){toast(MAXMSG(),1);return}
+  modal(`${mh('تفعيل '+esc(e.name)+' ككاشير')}<form id="scf" class="fgrid"><label class="full">الرقم السري للكاشير (4 إلى 6 أرقام) <span class="req">*</span><input name="pin" inputmode="numeric" autocomplete="off" required placeholder="مثال: 1234"></label><p class="hint full">يدخل الموظف نقطة البيع باختيار اسمه ثم هذا الرقم.</p><div class="mf full"><button class="btn" type="submit">تفعيل</button><button type="button" class="btn ghost" data-act="close">إلغاء</button></div></form>`);
+  $('#scf').onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]'),pin=AD(String(new FormData(ev.target).get('pin')||'').trim());if(!/^\d{4,6}$/.test(pin)){toast('الرقم السري من 4 إلى 6 أرقام',1);return}b.disabled=true;let app2,cr;
+    try{app2=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(window.FIREBASE_CONFIG,'sec');cr=await app2.auth().createUserWithEmailAndPassword(posMail(),PINPW(pin));const nu=cr.user.uid;
+      await seatTx(nu,1,(tx,ur)=>tx.set(ur,{name:e.name,email:cr.user.email,role:'cashier',active:true,tenant:T,hrEmp:e.id,createdAt:new Date().toISOString(),createdBy:ME.email}));await app2.auth().signOut();if(pinList().length)pinSave(cr.user.email,e.name);toast('فُعّل '+e.name+' ككاشير');closeModal()}
+    catch(err){if(cr){try{await cr.user.delete()}catch(_){try{await app2.auth().signOut()}catch(_){}}}toast(err&&err.code==='max'?MAXMSG():fbErr(err),1);b.disabled=false}}}
+
 /* ---------- ترحيل رواتب حضورك تلقائيًا إلى قيود اليومية ---------- */
 function hrLines(x){const t=x.tot||{},n=k=>{const v=+t[k];return isFinite(v)?Math.max(0,Math.min(1e9,v)):0};
   const sal=r2(n('salary')-n('attDed')-n('extraDed')+n('incentives')+n('overtime')),gEE=r2(n('gosiEE')),eS=r2(Math.min(n('empShare'),gEE)),gER=r2(n('employerShare')),adv=r2(n('advances'));
@@ -798,7 +823,7 @@ async function hrAuto(){if(!db||EXP()||!(ROLE==='admin'||SUPER())||!FEAT('financ
     try{const id='hrpay-'+x.month,old=S.journals[id],[y,m]=x.month.split('-').map(Number),lines=hrLines(x);if(lines.length<2)continue;
       const d={id,no:old&&old.no||nextNo('journals','JV-'),date:x.month+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0'),desc:'رواتب شهر '+x.month+' — مُرحّلة تلقائيًا من حضورك'+(x.n?' ('+x.n+' موظف)':''),lines,src:'hr',srcV:x.v};
       await put('journals',id,d,1);await db.collection('hrPost').doc(x.id).update({posted:x.v,postedAt:new Date().toISOString()});toast((old?'حُدّث':'رُحّل')+' قيد رواتب '+x.month+' من حضورك')}catch(e){console.warn('hrAuto',e)}finally{HRBUSY.delete(x.id)}}}
-function hrWatch(){const c=(TEN&&TEN.hr&&TEN.hr.on!==false&&TEN.hr.code)||'';if(c===HRC)return;HRC=c;if(HRLU){HRLU();HRLU=null}HRL=null;if(c&&db&&(ROLE==='admin'||SUPER()))HRLU=db.doc('hrLink/'+c).onSnapshot(s=>{HRL=s.exists?s.data():null;schedule()},()=>{HRL=null});hrAuto()}
+function hrWatch(){const c=(TEN&&TEN.hr&&TEN.hr.on!==false&&TEN.hr.code)||'';if(c===HRC)return;HRC=c;if(HRLU){HRLU();HRLU=null}if(HREU){HREU();HREU=null}HRL=null;HRE=null;if(c&&db&&(ROLE==='admin'||SUPER())){HRLU=db.doc('hrLink/'+c).onSnapshot(s=>{HRL=s.exists?s.data():null;schedule()},()=>{HRL=null});HREU=db.doc('hrEmp/'+c).onSnapshot(s=>{HRE=s.exists?s.data():null;staffSync();schedule()},()=>{HRE=null})}hrAuto()}
 function hrPanel(){if(!(ROLE==='admin'||SUPER())||!TEN||!db)return'';if(!FEAT('finance'))return`<div class="panel mt"><h3>ترحيل رواتب حضورك</h3><p class="hint" style="margin:0">يتطلب قسم «المحاسبة والقيود اليدوية» في باقتك.</p></div>`;
   const code=HRC,rows=Object.values(HRP).filter(x=>x.code===code).sort((a,b)=>String(b.month).localeCompare(String(a.month)));
   const st=!code?'<p class="hint" style="margin:0">هذه المنشأة غير مشتركة في برنامج حضورك، لذلك لا يوجد ترحيل رواتب.</p>'
@@ -1481,7 +1506,7 @@ const ACT={
         if(inUse&&!old){toast(same&&same.tenant===T?'هذا البريد موجود في القائمة بالفعل':same&&SUPER()?'هذا البريد مستخدم في منشأة «'+((TENS[same.tenant]||{}).name||same.tenant)+'» — احذفه من هناك أولًا ثم أضفه هنا':SUPER()?'هذا البريد مسجّل في Firebase بدون حساب في البرنامج — احذفه من Authentication في Firebase ثم أضفه':'هذا البريد مسجّل مسبقًا (ربما في منشأة أخرى). تواصل مع مزوّد الخدمة لنقله إلى منشأتك.',1);b.disabled=false;return}
         if(old){try{await seatTx(old.id,1,(tx,ur)=>tx.update(ur,{tenant:T,name:String(f.get('name')).trim()||old.name,role:f.get('role'),active:true,deleted:false,restoredAt:new Date().toISOString(),restoredBy:ME.email}));try{await firebase.auth().sendPasswordResetEmail(old.email)}catch(_){}closeModal();toast('أُعيد تفعيل الحساب المحذوف بنفس البريد، وأُرسل له رابط لتعيين كلمة مرور جديدة');return}catch(e2){toast(fbErr(e2),1);b.disabled=false;return}}
         toast(fbErr(err),1);b.disabled=false}}},
-  hrRelink,rmLogo:()=>ask('إزالة الشعار من الفواتير؟',async()=>{const o={...S.settings,logo:''};try{await put('settings','main',o);toast('أُزيل الشعار')}catch(_){}},'إزالة'),
+  hrRelink,staffCash:({id})=>staffCash(id),rmLogo:()=>ask('إزالة الشعار من الفواتير؟',async()=>{const o={...S.settings,logo:''};try{await put('settings','main',o);toast('أُزيل الشعار')}catch(_){}},'إزالة'),
   newDoc:({col})=>openDoc(col),editDoc:({col,id})=>openDoc(col,id),viewDoc:({col,id})=>{ED=null;openView(col,id)},
   dupDoc:({col,id})=>{const s=structuredClone(S[col][id]),c=cfg(),k=DK[col];openDoc(col,null,{partyId:s.partyId,items:s.items,notes:s.notes,vatRate:s.vatRate})},
   addRow:()=>{ED.d.items.push(blankRow());$('#e-rows').insertAdjacentHTML('beforeend',rowHTML(ED.d.items.at(-1),ED.d.items.length-1))},
