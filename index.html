@@ -1033,9 +1033,8 @@ async function chSend(){const t=($('#chtx')?.value||'').trim();if((!t&&!CHF)||!C
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='chf'){e.preventDefault();chSend()}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='chtx')CHDR=e.target.value},true);
 document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='chfile')return;const f=e.target.files&&e.target.files[0];if(!f)return;
-  try{if(f.type==='application/pdf'){if(f.size>6e6){toast('ملف PDF أكبر من 6 ميغابايت',1);return}const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});CHF={name:f.name,type:'application/pdf',data:b,thumb:''}}
-    else if(/^image\//.test(f.type)){const url=URL.createObjectURL(f),img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url}),k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);const du=c.toDataURL('image/jpeg',.85);CHF={name:f.name||'فاتورة.jpg',type:'image/jpeg',data:du.split(',')[1],thumb:du}}
-    else{toast('اختر صورة أو ملف PDF',1);return}if(!CHDR)CHDR='أدخل هذه الفاتورة في النظام';schedule()}catch(_){toast('تعذّر قراءة الملف',1)}},true);
+  try{if(f.type!=='application/pdf'&&!/^image\//.test(f.type)){toast('اختر صورة أو ملف PDF',1);return}toast('🗜 جارٍ ضغط الملف…');const x=await packFile(f);CHF={name:x.name,type:x.type,data:x.data,thumb:x.thumb};if(x.note)toast('🗜 '+x.note)
+if(!CHDR)CHDR='أدخل هذه الفاتورة في النظام';schedule()}catch(_){toast('تعذّر قراءة الملف',1)}},true);
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='chtx'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();chSend()}},true);
 
 /* ---------- صندوق المستندات (ماسح الطابعة) ---------- */
@@ -1043,9 +1042,23 @@ let DOCS=[],DOCU=null,DQ=[],DQRUN=false,DQN=0,DQD=0;
 function dWatch(){if(DOCU){DOCU();DOCU=null}DOCS=[];const me=firebase.auth().currentUser;if(!db||!me||!(SUPER()||ROLE==='admin'||ROLE==='accountant'))return;
   let q=db.collection(TP()+'aiDocs');q=(SUPER()||ROLE==='admin')?q.orderBy('at','desc').limit(40):q.where('uid','==',me.uid);
   DOCU=q.onSnapshot(s=>{DOCS=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,40);schedule()},()=>{})}
-async function dRead(f){if(f.type==='application/pdf'){if(f.size>6e6)throw new Error(f.name+': أكبر من 6 ميغابايت');const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});return{name:f.name,type:'application/pdf',data:b}}
-  if(/^image\//.test(f.type)){const url=URL.createObjectURL(f),img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url}),k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return{name:f.name||'scan.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',.85).split(',')[1]}}
-  throw new Error(f.name+': نوع غير مدعوم')}
+/* ---------- ضغط الملفات قبل الرفع: الصور تُصغَّر، وPDF يتحوّل لصورة واحدة مضغوطة (أسرع وأخف) ---------- */
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' م.ب':Math.round(n/1024)+' ك.ب';
+function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){no(e)}};s.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(s)})}
+async function imgToJpeg(src,maxSide,q){const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}),k=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+async function pdfToJpeg(f){const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,n=Math.min(pdf.numPages,6),W=n>3?1000:1240,parts=[];
+  for(let i=1;i<=n;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:W/v0.width}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;parts.push(c)}
+  const H=parts.reduce((a,c)=>a+c.height+(parts.length>1?16:0),0),o=document.createElement('canvas');o.width=W;o.height=Math.min(H,16000);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);let y=0;
+  parts.forEach(c=>{x.drawImage(c,0,y);y+=c.height;if(parts.length>1){x.fillStyle='#999';x.fillRect(0,y+7,W,2);y+=16}});
+  return{data:o.toDataURL('image/jpeg',.65),pages:pdf.numPages,used:n}}
+/* يعيد {name,type,data(base64),thumb,note} — مع بديل آمن: إن تعذّر تحويل PDF يُرسل كما هو */
+async function packFile(f){const before=f.size||0;
+  if(/^image\//.test(f.type)){const url=URL.createObjectURL(f);try{const du=await imgToJpeg(url,1600,.72),d=du.split(',')[1];return{name:f.name||'scan.jpg',type:'image/jpeg',data:d,thumb:du,note:before?`${kb(before)} ← ${kb(d.length*.75)}`:''}}finally{URL.revokeObjectURL(url)}}
+  if(f.type==='application/pdf'){
+    try{const r=await pdfToJpeg(f),d=r.data.split(',')[1];if(d.length*.75>=before*.9&&before<=6e6&&r.pages<=r.used)throw new Error('pdf-smaller');return{name:f.name,type:'image/jpeg',data:d,thumb:r.data,note:`PDF ${kb(before)} ← صورة ${kb(d.length*.75)}${r.pages>r.used?` (أول ${r.used} صفحات من ${r.pages})`:''}`}}
+    catch(e){if(before>6e6)throw new Error(f.name+': أكبر من 6 ميغابايت');const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});return{name:f.name,type:'application/pdf',data:b,thumb:'',note:''}}}
+  throw new Error(f.name+': نوع غير مدعوم — صور أو PDF فقط')}
+async function dRead(f){const x=await packFile(f);if(x.note)toast('🗜 '+x.name+': '+x.note);return{name:x.name,type:x.type,data:x.data}}
 function dAdd(files){const L=[...files].filter(f=>f.type==='application/pdf'||/^image\//.test(f.type));if(!L.length){toast('اختر صورًا أو ملفات PDF',1);return}DQ.push(...L);DQN+=L.length;toast('أُضيف '+L.length+' مستند للمعالجة');dRun()}
 async function dRun(){if(DQRUN)return;DQRUN=true;schedule();let ok=0,bad=0,last='';while(DQ.length){const f=DQ.shift();try{const x=await dRead(f);await ofCall('doc',{file:x});ok++}catch(e){bad++;last=e.message||'تعذّر';toast(last,1)}DQD++;schedule()}DQRUN=false;DQN=0;DQD=0;schedule();if(!bad)toast('✓ انتهت معالجة المستندات ('+ok+')');else modal(`${mh(ok?'تمت المعالجة جزئيًا':'لم تُعالَج المستندات')}<p>${ok?`نجح ${ok}، وتعذّر ${bad}.`:`تعذّر ${bad} ${bad>1?'ملفات':'ملف'}.`}</p><p><b>السبب:</b> ${esc(last)}</p>${/متوقف/.test(last)?'<p class="hint">المكتب الافتراضي غير مفعّل لمنشأتك. تواصل مع مزوّد الخدمة لتفعيله.</p>':''}<div class="mf"><button class="btn" data-act="close">حسنًا</button></div>`)}
 function vDocs(){const AGN={acc:'📒 خالد',hr:'👥 نورة',entry:'⌨️ مدخل البيانات'},ST={classifying:'⏳ يُصنَّف…',processing:'⚙ قيد الإدخال…',done:'✓ تم',error:'⚠ خطأ'};
