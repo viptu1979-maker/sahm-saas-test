@@ -1046,11 +1046,11 @@ function dWatch(){if(DOCU){DOCU();DOCU=null}DOCS=[];const me=firebase.auth().cur
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' م.ب':Math.round(n/1024)+' ك.ب';
 function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){no(e)}};s.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(s)})}
 async function imgToJpeg(src,maxSide,q){const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}),k=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
-async function pdfToJpeg(f){const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,n=Math.min(pdf.numPages,6),W=n>3?1000:1240,parts=[];
+async function pdfToJpeg(f){const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,n=Math.min(pdf.numPages,6),W=n>3?1200:n>1?1500:1800,parts=[];
   for(let i=1;i<=n;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:W/v0.width}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;parts.push(c)}
   const H=parts.reduce((a,c)=>a+c.height+(parts.length>1?16:0),0),o=document.createElement('canvas');o.width=W;o.height=Math.min(H,16000);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);let y=0;
   parts.forEach(c=>{x.drawImage(c,0,y);y+=c.height;if(parts.length>1){x.fillStyle='#999';x.fillRect(0,y+7,W,2);y+=16}});
-  return{data:o.toDataURL('image/jpeg',.65),pages:pdf.numPages,used:n}}
+  return{data:o.toDataURL('image/jpeg',.8),pages:pdf.numPages,used:n}}
 /* يعيد {name,type,data(base64),thumb,note} — مع بديل آمن: إن تعذّر تحويل PDF يُرسل كما هو */
 async function packFile(f){const before=f.size||0;
   if(/^image\//.test(f.type)){const url=URL.createObjectURL(f);try{const du=await imgToJpeg(url,1600,.72),d=du.split(',')[1];return{name:f.name||'scan.jpg',type:'image/jpeg',data:d,thumb:du,note:before?`${kb(before)} ← ${kb(d.length*.75)}`:''}}finally{URL.revokeObjectURL(url)}}
