@@ -27,7 +27,22 @@
     "براء": ["Baraa", "Baraa", "براء", "बरा", "বারা"],
     "يعمل على طلبك…": ["is working on your request…", "traite votre demande…", "آپ کی درخواست پر کام کر رہا ہے…", "आपके अनुरोध पर काम कर रहा है…", "আপনার অনুরোধে কাজ করছে…"],
     "نفّذ": ["Performed", "A effectué", "انجام دیا", "किए", "সম্পন্ন"],
-    "عملية": ["operation(s)", "opération(s)", "عمل", "कार्य", "কাজ"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "عملية": ["operation(s)", "opération(s)", "عمل", "कार्य", "কাজ"],
+    "صندوق المستندات — من ماسح الطابعة": ["Document inbox — from the printer scanner", "Boîte de documents — depuis le scanner", "دستاویز ان باکس — پرنٹر اسکینر سے", "दस्तावेज़ इनबॉक्स — प्रिंटर स्कैनर से", "ডকুমেন্ট ইনবক্স — প্রিন্টার স্ক্যানার থেকে"],
+    "اسحب هنا كل الملفات الممسوحة دفعة واحدة (فواتير مبيعات ومشتريات ومصروفات وسندات قيد ومستندات موظفين). النظام يصنّف كل ملف ويحوّله للموظف المختص فيُدخله في مكانه": ["Drop all your scanned files here at once (sales, purchase and expense invoices, journal vouchers and employee documents). The system classifies each file and routes it to the right employee, who enters it in its place", "Déposez ici tous vos fichiers scannés en une fois (factures de vente, d'achat et de dépenses, pièces comptables et documents des employés). Le système classe chaque fichier et l'envoie à l'employé compétent qui le saisit", "تمام اسکین شدہ فائلیں ایک ساتھ یہاں ڈالیں (سیلز، خریداری اور اخراجات کی رسیدیں، جرنل واؤچر اور ملازمین کے کاغذات)۔ سسٹم ہر فائل کی درجہ بندی کرکے متعلقہ ملازم کو بھیجتا ہے", "सभी स्कैन की गई फ़ाइलें एक साथ यहाँ डालें (बिक्री, खरीद और खर्च के बिल, जर्नल वाउचर और कर्मचारी दस्तावेज़)। सिस्टम हर फ़ाइल को वर्गीकृत कर सही कर्मचारी को भेजता है", "সব স্ক্যান করা ফাইল একসাথে এখানে দিন (বিক্রয়, ক্রয় ও খরচের চালান, জার্নাল ভাউচার ও কর্মীর নথি)। সিস্টেম প্রতিটি ফাইল শ্রেণীবদ্ধ করে সঠিক কর্মীর কাছে পাঠায়"],
+    "اسحب الملفات هنا أو اضغط للاختيار — صور أو PDF، أكثر من ملف": ["Drop files here or click to choose — images or PDF, several files", "Déposez les fichiers ici ou cliquez pour choisir — images ou PDF, plusieurs fichiers", "فائلیں یہاں ڈالیں یا منتخب کرنے کے لیے کلک کریں — تصاویر یا PDF", "फ़ाइलें यहाँ डालें या चुनने के लिए क्लिक करें — चित्र या PDF", "ফাইল এখানে দিন বা বেছে নিতে ক্লিক করুন — ছবি বা PDF"],
+    "جارٍ المعالجة": ["Processing", "Traitement", "پروسیسنگ", "प्रोसेसिंग", "প্রক্রিয়াকরণ"],
+    "لا تغلق الصفحة": ["do not close the page", "ne fermez pas la page", "صفحہ بند نہ کریں", "पेज बंद न करें", "পেজ বন্ধ করবেন না"],
+    "فاتورة مصروف": ["Expense invoice", "Facture de dépense", "اخراجات کی رسید", "खर्च बिल", "খরচের চালান"],
+    "فاتورة مشتريات": ["Purchase invoice", "Facture d'achat", "خریداری کی رسید", "खरीद बिल", "ক্রয়ের চালান"],
+    "فاتورة مبيعات": ["Sales invoice", "Facture de vente", "سیلز رسید", "बिक्री बिल", "বিক্রয়ের চালান"],
+    "سند قيد": ["Journal voucher", "Pièce comptable", "جرنل واؤچر", "जर्नल वाउचर", "জার্নাল ভাউচার"],
+    "سند قبض/صرف": ["Receipt/payment voucher", "Reçu/bon de paiement", "رسید/ادائیگی واؤچر", "रसीद/भुगतान वाउचर", "রসিদ/পেমেন্ট ভাউচার"],
+    "مستند موظف": ["Employee document", "Document employé", "ملازم دستاویز", "कर्मचारी दस्तावेज़", "কর্মীর নথি"],
+    "يُصنَّف…": ["Classifying…", "Classement…", "درجہ بندی…", "वर्गीकरण…", "শ্রেণীবদ্ধ হচ্ছে…"],
+    "قيد الإدخال…": ["Entering…", "Saisie…", "اندراج…", "दर्ज हो रहा…", "এন্ট্রি হচ্ছে…"],
+    "الدعم": ["Support", "Support", "سپورٹ", "सहायता", "সহায়তা"],
+    "الدعم الفني": ["Technical support", "Support technique", "تکنیکی سپورٹ", "तकनीकी सहायता", "কারিগরি সহায়তা"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
