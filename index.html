@@ -1055,7 +1055,7 @@ async function pdfToJpeg(f){const lib=await loadPdfJs(),pdf=await lib.getDocumen
 async function packFile(f){const before=f.size||0;
   if(/^image\//.test(f.type)){const url=URL.createObjectURL(f);try{const du=await imgToJpeg(url,1600,.72),d=du.split(',')[1];return{name:f.name||'scan.jpg',type:'image/jpeg',data:d,thumb:du,note:before?`${kb(before)} ← ${kb(d.length*.75)}`:''}}finally{URL.revokeObjectURL(url)}}
   if(f.type==='application/pdf'){
-    try{const r=await pdfToJpeg(f),d=r.data.split(',')[1];if(d.length*.75>=before*.9&&before<=6e6&&r.pages<=r.used)throw new Error('pdf-smaller');return{name:f.name,type:'image/jpeg',data:d,thumb:r.data,note:`PDF ${kb(before)} ← صورة ${kb(d.length*.75)}${r.pages>r.used?` (أول ${r.used} صفحات من ${r.pages})`:''}`}}
+    try{const r=await pdfToJpeg(f),d=r.data.split(',')[1];if(r.pages>r.used&&before<=6e6)throw new Error('pdf-pages');/* الصورة دائمًا: نص بعض ملفات PDF العربية مخزّن بحروف معكوسة */return{name:f.name,type:'image/jpeg',data:d,thumb:r.data,note:`PDF ${kb(before)} ← صورة ${kb(d.length*.75)}${r.pages>r.used?` (أول ${r.used} صفحات من ${r.pages})`:''}`}}
     catch(e){if(before>6e6)throw new Error(f.name+': أكبر من 6 ميغابايت');const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});return{name:f.name,type:'application/pdf',data:b,thumb:'',note:''}}}
   throw new Error(f.name+': نوع غير مدعوم — صور أو PDF فقط')}
 async function dRead(f){const x=await packFile(f);if(x.note)toast('🗜 '+x.name+': '+x.note);return{name:x.name,type:x.type,data:x.data}}
