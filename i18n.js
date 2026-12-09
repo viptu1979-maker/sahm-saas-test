@@ -210,7 +210,7 @@
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   ["alert", "confirm", "prompt"].forEach(function (f) { var o = window[f]; window[f] = function (m, d) { return o.call(window, tr(String(m == null ? "" : m)), d); }; });
   var st = document.createElement("style");
-  st.textContent = 'html[dir=ltr] .num,html[dir=ltr] .n,html[dir=ltr] .cl .plt{text-align:right}html[dir=ltr] #toast{transform:translateX(-50%)}html[dir=ltr] .inv{direction:rtl}' +
+  st.textContent = 'html[dir=ltr] .num,html[dir=ltr] .n,html[dir=ltr] .cl .plt{text-align:right}html[dir=ltr] #toast{transform:translateX(-50%)}html[dir=ltr] .inv{direction:rtl}html[dir=ltr] #sup-btn,html[dir=ltr] #sup-box{left:auto!important;right:16px!important}' +
     (lang === "hi" ? 'body{font-family:"Noto Sans Devanagari","IBM Plex Sans Arabic",sans-serif}' : "") +
     (lang === "bn" ? 'body{font-family:"Noto Sans Bengali","IBM Plex Sans Arabic",sans-serif}' : "");
   document.head.appendChild(st);
