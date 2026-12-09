@@ -97,7 +97,10 @@
     "أساس العمولة": ["Commission basis", "Base de commission", "کمیشن کی بنیاد", "कमीशन आधार", "কমিশনের ভিত্তি"],
     "مندوب مبيعات": ["Sales rep", "Commercial ventes", "سیلز نمائندہ", "बिक्री प्रतिनिधि", "বিক্রয় প্রতিনিধি"],
     "مبيعات ومشتريات": ["Sales & purchasing", "Ventes et achats", "فروخت اور خریداری", "बिक्री और खरीद", "বিক্রয় ও ক্রয়"],
-    "غير متاح لصلاحية المندوب": ["Not available for rep role", "Non disponible pour un commercial", "نمائندے کے لیے دستیاب نہیں", "प्रतिनिधि के लिए उपलब्ध नहीं", "প্রতিনিধির জন্য নয়"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "غير متاح لصلاحية المندوب": ["Not available for rep role", "Non disponible pour un commercial", "نمائندے کے لیے دستیاب نہیں", "प्रतिनिधि के लिए उपलब्ध नहीं", "প্রতিনিধির জন্য নয়"],
+    "إنهاء جلسته": ["End session", "Terminer la session", "سیشن ختم کریں", "सत्र समाप्त करें", "সেশন শেষ করুন"],
+    "أنهى المدير جلستك. يمكنك الدخول من جديد": ["The manager ended your session. You can sign in again", "Le gestionnaire a terminé votre session. Vous pouvez vous reconnecter", "مینیجر نے آپ کا سیشن ختم کر دیا۔ دوبارہ لاگ ان کریں", "प्रबंधक ने आपका सत्र समाप्त कर दिया। फिर से लॉग इन करें", "ম্যানেজার আপনার সেশন শেষ করেছেন। আবার লগইন করুন"],
+    "لا توجد جلسة نشطة لهذا المستخدم حاليًا": ["This user has no active session", "Aucune session active pour cet utilisateur", "اس صارف کا کوئی فعال سیشن نہیں", "इस उपयोगकर्ता का कोई सक्रिय सत्र नहीं", "এই ব্যবহারকারীর কোনো সক্রিয় সেশন নেই"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
