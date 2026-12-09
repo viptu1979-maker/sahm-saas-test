@@ -163,7 +163,9 @@
     "لا توجد عمليات جرد بعد.": ["No stock counts yet.", "Aucun inventaire pour l’instant.", "ابھی کوئی گنتی نہیں۔", "अभी कोई गिनती नहीं।", "এখনো কোনো গণনা নেই।"],
     "لا يوجد عملاء بعد.": ["No customers yet.", "Aucun client pour l’instant.", "ابھی کوئی گاہک نہیں۔", "अभी कोई ग्राहक नहीं।", "এখনো কোনো গ্রাহক নেই।"],
     "لا يوجد مندوبون بعد. أضف مندوبًا، ثم اختره في كل فاتورة من خانة «المندوب».": ["No reps yet. Add a rep, then pick them on each invoice in the “Rep” field.", "Aucun commercial. Ajoutez-en un, puis choisissez-le sur chaque facture dans le champ « Commercial ».", "ابھی کوئی نمائندہ نہیں۔ نمائندہ شامل کریں، پھر ہر انوائس میں «نمائندہ» خانے سے چنیں۔", "अभी कोई प्रतिनिधि नहीं। प्रतिनिधि जोड़ें, फिर हर चालान में “प्रतिनिधि” फ़ील्ड से चुनें।", "এখনো কোনো প্রতিনিধি নেই। প্রতিনিধি যোগ করে প্রতিটি ইনভয়েসে “প্রতিনিধি” ঘরে বেছে নিন।"],
-    "لا يوجد موردون بعد.": ["No suppliers yet.", "Aucun fournisseur pour l’instant.", "ابھی کوئی سپلائر نہیں۔", "अभी कोई आपूर्तिकर्ता नहीं।", "এখনো কোনো সরবরাহকারী নেই।"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "لا يوجد موردون بعد.": ["No suppliers yet.", "Aucun fournisseur pour l’instant.", "ابھی کوئی سپلائر نہیں۔", "अभी कोई आपूर्तिकर्ता नहीं।", "এখনো কোনো সরবরাহকারী নেই।"],
+    "عرض المزيد": ["Show more", "Afficher plus", "مزید دکھائیں", "और दिखाएँ", "আরও দেখান"],
+    "مستند أقدم": ["older documents", "documents plus anciens", "پرانی دستاویزات", "पुराने दस्तावेज़", "পুরনো নথি"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
