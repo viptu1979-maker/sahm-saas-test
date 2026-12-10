@@ -165,7 +165,14 @@
     "لا يوجد مندوبون بعد. أضف مندوبًا، ثم اختره في كل فاتورة من خانة «المندوب».": ["No reps yet. Add a rep, then pick them on each invoice in the “Rep” field.", "Aucun commercial. Ajoutez-en un, puis choisissez-le sur chaque facture dans le champ « Commercial ».", "ابھی کوئی نمائندہ نہیں۔ نمائندہ شامل کریں، پھر ہر انوائس میں «نمائندہ» خانے سے چنیں۔", "अभी कोई प्रतिनिधि नहीं। प्रतिनिधि जोड़ें, फिर हर चालान में “प्रतिनिधि” फ़ील्ड से चुनें।", "এখনো কোনো প্রতিনিধি নেই। প্রতিনিধি যোগ করে প্রতিটি ইনভয়েসে “প্রতিনিধি” ঘরে বেছে নিন।"],
     "لا يوجد موردون بعد.": ["No suppliers yet.", "Aucun fournisseur pour l’instant.", "ابھی کوئی سپلائر نہیں۔", "अभी कोई आपूर्तिकर्ता नहीं।", "এখনো কোনো সরবরাহকারী নেই।"],
     "عرض المزيد": ["Show more", "Afficher plus", "مزید دکھائیں", "और दिखाएँ", "আরও দেখান"],
-    "مستند أقدم": ["older documents", "documents plus anciens", "پرانی دستاویزات", "पुराने दस्तावेज़", "পুরনো নথি"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "مستند أقدم": ["older documents", "documents plus anciens", "پرانی دستاویزات", "पुराने दस्तावेज़", "পুরনো নথি"],
+    "📲 ثبّت التطبيق على جهازك": ["📲 Install the app on your device", "📲 Installer l’application", "📲 ایپ انسٹال کریں", "📲 ऐप इंस्टॉल करें", "📲 অ্যাপ ইনস্টল করুন"],
+    "📲 تثبيت التطبيق": ["📲 Install the app", "📲 Installer l’application", "📲 ایپ انسٹال کریں", "📲 ऐप इंस्टॉल करें", "📲 অ্যাপ ইনস্টল করুন"],
+    "يُثبَّت البرنامج كتطبيق بأيقونة على الشاشة، ويفتح بلا شريط المتصفح، ويتحدث تلقائيًا.": ["It installs as an app with a home-screen icon, opens without the browser bar, and updates itself.", "Elle s’installe comme une application avec une icône, s’ouvre sans barre du navigateur et se met à jour seule.", "یہ اسکرین آئیکن کے ساتھ ایپ کی طرح انسٹال ہوتا ہے، براؤزر بار کے بغیر کھلتا ہے اور خود اپڈیٹ ہوتا ہے۔", "यह होम-स्क्रीन आइकन वाले ऐप की तरह इंस्टॉल होता है, ब्राउज़र बार के बिना खुलता है और खुद अपडेट होता है।", "এটি হোম-স্ক্রিন আইকনসহ অ্যাপ হিসেবে ইনস্টল হয়, ব্রাউজার বার ছাড়া খোলে এবং নিজে আপডেট হয়।"],
+    "📱 الآيفون / الآيباد": ["📱 iPhone / iPad", "📱 iPhone / iPad", "📱 آئی فون / آئی پیڈ", "📱 iPhone / iPad", "📱 iPhone / iPad"],
+    "🤖 أندرويد": ["🤖 Android", "🤖 Android", "🤖 اینڈرائیڈ", "🤖 Android", "🤖 Android"],
+    "💻 ويندوز / ماك": ["💻 Windows / Mac", "💻 Windows / Mac", "💻 ونڈوز / میک", "💻 Windows / Mac", "💻 Windows / Mac"],
+    "يظهر التطبيق في قائمة ابدأ وسطح المكتب": ["The app appears in the Start menu and on the desktop", "L’application apparaît dans le menu Démarrer et sur le bureau", "ایپ اسٹارٹ مینو اور ڈیسک ٹاپ پر ظاہر ہوگی", "ऐप स्टार्ट मेनू और डेस्कटॉप पर दिखेगा", "অ্যাপ স্টার্ট মেনু ও ডেস্কটপে দেখা যাবে"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
