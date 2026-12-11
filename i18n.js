@@ -172,7 +172,14 @@
     "📱 الآيفون / الآيباد": ["📱 iPhone / iPad", "📱 iPhone / iPad", "📱 آئی فون / آئی پیڈ", "📱 iPhone / iPad", "📱 iPhone / iPad"],
     "🤖 أندرويد": ["🤖 Android", "🤖 Android", "🤖 اینڈرائیڈ", "🤖 Android", "🤖 Android"],
     "💻 ويندوز / ماك": ["💻 Windows / Mac", "💻 Windows / Mac", "💻 ونڈوز / میک", "💻 Windows / Mac", "💻 Windows / Mac"],
-    "يظهر التطبيق في قائمة ابدأ وسطح المكتب": ["The app appears in the Start menu and on the desktop", "L’application apparaît dans le menu Démarrer et sur le bureau", "ایپ اسٹارٹ مینو اور ڈیسک ٹاپ پر ظاہر ہوگی", "ऐप स्टार्ट मेनू और डेस्कटॉप पर दिखेगा", "অ্যাপ স্টার্ট মেনু ও ডেস্কটপে দেখা যাবে"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "يظهر التطبيق في قائمة ابدأ وسطح المكتب": ["The app appears in the Start menu and on the desktop", "L’application apparaît dans le menu Démarrer et sur le bureau", "ایپ اسٹارٹ مینو اور ڈیسک ٹاپ پر ظاہر ہوگی", "ऐप स्टार्ट मेनू और डेस्कटॉप पर दिखेगा", "অ্যাপ স্টার্ট মেনু ও ডেস্কটপে দেখা যাবে"],
+    "⏳ عملاء بانتظار الموافقة": ["⏳ Customers awaiting approval", "⏳ Clients en attente de validation", "⏳ منظوری کے منتظر گاہک", "⏳ स्वीकृति की प्रतीक्षा में ग्राहक", "⏳ অনুমোদনের অপেক্ষায় গ্রাহক"],
+    "✅ اعتماد": ["✅ Approve", "✅ Valider", "✅ منظور کریں", "✅ स्वीकृत करें", "✅ অনুমোদন"],
+    "✖ رفض": ["✖ Reject", "✖ Refuser", "✖ مسترد", "✖ अस्वीकार", "✖ প্রত্যাখ্যান"],
+    "ينتظر اعتماد المدير": ["Awaiting manager approval", "En attente du responsable", "مینیجر کی منظوری کا منتظر", "प्रबंधक की स्वीकृति लंबित", "ম্যানেজারের অনুমোদনের অপেক্ষায়"],
+    "عرض / تعديل": ["View / edit", "Voir / modifier", "دیکھیں / ترمیم", "देखें / संपादित करें", "দেখুন / সম্পাদনা"],
+    "أضافه": ["Added by", "Ajouté par", "شامل کیا", "जोड़ा", "যোগ করেছেন"],
+    "(بانتظار موافقة المدير)": ["(awaiting manager approval)", "(en attente de validation)", "(مینیجر کی منظوری کا منتظر)", "(प्रबंधक की स्वीकृति लंबित)", "(ম্যানেজারের অনুমোদনের অপেক্ষায়)"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
