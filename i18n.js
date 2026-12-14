@@ -375,7 +375,17 @@
     "إهلاك متراكم سابق (للأصل القديم)": ["Prior accumulated depreciation (existing asset)", "Amortissements antérieurs (actif existant)", "سابقہ جمع شدہ فرسودگی", "पूर्व संचित मूल्यह्रास", "পূর্ববর্তী সঞ্চিত অবচয়"],
     "نهاية الشهر": ["Month end", "Fin de mois", "مہینے کا اختتام", "माह का अंत", "মাসের শেষ"],
     "قادم": ["Upcoming", "À venir", "آنے والا", "आगामी", "আসন্ন"],
-    "✓ مُسجَّل": ["✓ Posted", "✓ Comptabilisé", "✓ درج", "✓ दर्ज", "✓ পোস্ট হয়েছে"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "✓ مُسجَّل": ["✓ Posted", "✓ Comptabilisé", "✓ درج", "✓ दर्ज", "✓ পোস্ট হয়েছে"],
+    "↩️ مرتجع للمورد": ["↩️ Return to supplier", "↩️ Retour fournisseur", "↩️ سپلائر کو واپسی", "↩️ आपूर्तिकर्ता को वापसी", "↩️ সরবরাহকারীকে ফেরত"],
+    "مرتجع مشتريات": ["Purchase return", "Retour d'achat", "خریداری واپسی", "खरीद वापसी", "ক্রয় ফেরত"],
+    "خصم من رصيد المورد": ["Deduct from supplier balance", "Déduire du solde fournisseur", "سپلائر بیلنس سے کٹوتی", "आपूर्तिकर्ता शेष से घटाएँ", "সরবরাহকারীর ব্যালেন্স থেকে কাটুন"],
+    "استرداد بتحويل": ["Refund by transfer", "Remboursement par virement", "ٹرانسفر سے واپسی", "ट्रांसफर से वापसी", "ট্রান্সফারে ফেরত"],
+    "استرداد نقدي": ["Cash refund", "Remboursement en espèces", "نقد واپسی", "नकद वापसी", "নগদ ফেরত"],
+    "رقم إشعار الدائن من المورد": ["Supplier credit note no.", "N° d'avoir fournisseur", "سپلائر کریڈٹ نوٹ نمبر", "आपूर्तिकर्ता क्रेडिट नोट सं.", "সরবরাহকারীর ক্রেডিট নোট নং"],
+    "حفظ المرتجع": ["Save return", "Enregistrer le retour", "واپسی محفوظ کریں", "वापसी सहेजें", "ফেরত সংরক্ষণ"],
+    "إشعار المورد": ["Supplier note", "Avoir fournisseur", "سپلائر نوٹ", "आपूर्तिकर्ता नोट", "সরবরাহকারীর নোট"],
+    "المشترى": ["Purchased", "Acheté", "خریدا گیا", "खरीदा", "ক্রয়কৃত"],
+    "رصيد لكم عند المورد": ["Credit held with supplier", "Avoir chez le fournisseur", "سپلائر کے پاس کریڈٹ", "आपूर्तिकर्ता के पास क्रेडिट", "সরবরাহকারীর কাছে ক্রেডিট"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
