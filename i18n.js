@@ -414,7 +414,14 @@
     "سبتمبر": ["September", "Septembre", "ستمبر", "सितंबर", "সেপ্টেম্বর"],
     "أكتوبر": ["October", "Octobre", "اکتوبر", "अक्टूबर", "অক্টোবর"],
     "نوفمبر": ["November", "Novembre", "نومبر", "नवंबर", "নভেম্বর"],
-    "ديسمبر": ["December", "Décembre", "دسمبر", "दिसंबर", "ডিসেম্বর"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "ديسمبر": ["December", "Décembre", "دسمبر", "दिसंबर", "ডিসেম্বর"],
+    "العملة": ["Currency", "Devise", "کرنسی", "मुद्रा", "মুদ্রা"],
+    "ريال سعودي (ر.س)": ["Saudi riyal (SAR)", "Riyal saoudien (SAR)", "سعودی ریال (SAR)", "सऊदी रियाल (SAR)", "সৌদি রিয়াল (SAR)"],
+    "المعادل بالريال (للضريبة والقيود)": ["SAR equivalent (for VAT & ledger)", "Équivalent en SAR (TVA et écritures)", "ریال میں مساوی", "रियाल में समतुल्य", "রিয়ালে সমমূল্য"],
+    "أدخل سعر الصرف": ["Enter the exchange rate", "Saisissez le taux de change", "شرح تبادلہ درج کریں", "विनिमय दर दर्ज करें", "বিনিময় হার লিখুন"],
+    "ما يعادل بالعملة الأجنبية": ["Foreign-currency equivalent", "Équivalent en devise", "غیر ملکی کرنسی میں مساوی", "विदेशी मुद्रा में समतुल्य", "বৈদেশিক মুদ্রায় সমমূল্য"],
+    "سعر الصرف يوم الدفع": ["Exchange rate on payment date", "Taux au jour du paiement", "ادائیگی کے دن کا شرح", "भुगतान दिवस की दर", "পরিশোধের দিনের হার"],
+    "تسوية الباقي كفرق عملة": ["Settle remainder as FX difference", "Solder le reste en écart de change", "باقی کو کرنسی فرق کے طور پر طے کریں", "शेष को विनिमय अंतर के रूप में निपटाएँ", "বাকি মুদ্রা পার্থক্য হিসেবে নিষ্পত্তি"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
