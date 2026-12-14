@@ -313,7 +313,8 @@
     "المكتملة والملغاة": ["Completed & cancelled", "Terminés et annulés", "مکمل اور منسوخ", "पूर्ण और रद्द", "সম্পন্ন ও বাতিল"],
     "التوريد المتوقع": ["Expected delivery", "Livraison prévue", "متوقع ترسیل", "अपेक्षित डिलीवरी", "প্রত্যাশিত সরবরাহ"],
     "تاريخ التوريد المتوقع": ["Expected delivery date", "Date de livraison prévue", "متوقع ترسیل کی تاریخ", "अपेक्षित डिलीवरी तिथि", "প্রত্যাশিত সরবরাহের তারিখ"],
-    "المستلم": ["Received", "Reçu", "وصول شدہ", "प्राप्त", "গৃহীত"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "المستلم": ["Received", "Reçu", "وصول شدہ", "प्राप्त", "গৃহীত"],
+    "لا توجد أوامر مفتوحة — الأوامر المستلمة بالكامل في «المكتملة والملغاة».": ["No open orders — fully received orders are under “Completed & cancelled”.","Aucun bon ouvert — les bons entièrement reçus sont dans « Terminés et annulés ».","کوئی کھلا آرڈر نہیں — مکمل وصول شدہ «مکمل اور منسوخ» میں ہیں۔","कोई खुला आदेश नहीं — पूर्ण प्राप्त आदेश «पूर्ण और रद्द» में हैं।","কোনো খোলা আদেশ নেই — সম্পূর্ণ গৃহীত আদেশ «সম্পন্ন ও বাতিল»-এ।"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
