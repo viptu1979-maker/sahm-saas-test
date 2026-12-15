@@ -459,7 +459,20 @@
     "يكفي لـ": ["Enough for", "Suffit pour", "کے لیے کافی", "के लिए पर्याप्त", "যথেষ্ট"],
     "ميزان المراجعة متوازن": ["Trial balance is balanced", "La balance est équilibrée", "ٹرائل بیلنس متوازن ہے", "तलपट संतुलित है", "ট্রায়াল ব্যালেন্স সমান"],
     "المتكررة": ["Recurring", "Récurrentes", "بار بار", "आवर्ती", "পুনরাবৃত্ত"],
-    "لا": ["No", "Non", "نہیں", "नहीं", "না"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
+    "لا": ["No", "Non", "نہیں", "नहीं", "না"],
+    "⚙️ إعدادات سارة": ["⚙️ Sara settings", "⚙️ Réglages de Sara", "⚙️ سارہ کی ترتیبات", "⚙️ सारा सेटिंग्स", "⚙️ সারা সেটিংস"],
+    "🔔 طلب تجربة": ["🔔 Trial request", "🔔 Demande d'essai", "🔔 ٹرائل کی درخواست", "🔔 ट्रायल अनुरोध", "🔔 ট্রায়াল অনুরোধ"],
+    "✅ تفعيل التجربة": ["✅ Activate trial", "✅ Activer l'essai", "✅ ٹرائل فعال کریں", "✅ ट्रायल सक्रिय करें", "✅ ট্রায়াল চালু করুন"],
+    "طلبات تجربة بانتظارك": ["Trial requests waiting", "Demandes d'essai en attente", "زیر التوا ٹرائل درخواستیں", "लंबित ट्रायल अनुरोध", "অপেক্ষমাণ ট্রায়াল অনুরোধ"],
+    "رسائل الزوار اليوم": ["Visitor messages today", "Messages visiteurs aujourd'hui", "آج کے پیغامات", "आज के संदेश", "আজকের বার্তা"],
+    "أجهزة وصلت الحد اليوم": ["Devices at today's limit", "Appareils au plafond", "حد تک پہنچنے والے آلات", "सीमा तक पहुँचे डिवाइस", "সীমায় পৌঁছানো ডিভাইস"],
+    "إعدادات سارة (مندوبة المبيعات)": ["Sara settings (sales agent)", "Réglages de Sara (commerciale)", "سارہ کی ترتیبات", "सारा सेटिंग्स", "সারা সেটিংস"],
+    "سارة تعمل في بوابة العملاء": ["Sara is active on the customer portal", "Sara active sur le portail", "سارہ پورٹل پر فعال ہے", "सारा पोर्टल पर सक्रिय", "সারা পোর্টালে সক্রিয়"],
+    "رسائل الجهاز الواحد يوميًا": ["Messages per device per day", "Messages par appareil/jour", "فی آلہ روزانہ پیغامات", "प्रति डिवाइस दैनिक संदेश", "প্রতি ডিভাইস দৈনিক বার্তা"],
+    "رسائل المحادثة الواحدة": ["Messages per conversation", "Messages par conversation", "فی گفتگو پیغامات", "प्रति बातचीत संदेश", "প্রতি কথোপকথন বার্তা"],
+    "كل رسائل الزوار يوميًا": ["All visitor messages per day", "Total messages/jour", "روزانہ کل پیغامات", "कुल दैनिक संदेश", "দৈনিক মোট বার্তা"],
+    "✅ فُعّلت التجربة": ["✅ Trial activated", "✅ Essai activé", "✅ ٹرائل فعال", "✅ ट्रायल सक्रिय", "✅ ট্রায়াল চালু"],
+    "إرسال على واتساب": ["Send on WhatsApp", "Envoyer sur WhatsApp", "واٹس ایپ پر بھیجیں", "व्हाट्सऐप पर भेजें", "হোয়াটসঅ্যাপে পাঠান"] }, XI = { en: 0, fr: 1, ur: 2, hi: 3, bn: 4 }[lang];
   for (var xk in X) { if (M[xk] == null) M[xk] = X[xk][XI]; }
   var look = function (k) { if (!k) return null; var v = M[k]; if (v == null && lang !== "fr") v = E[k]; return v == null ? null : v; };
   var AR = /[؀-ۿ]/, PUN = /^[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+|[\s:—\-–,.()،؟?!+*\/=;«»“”"'%]+$/g;
