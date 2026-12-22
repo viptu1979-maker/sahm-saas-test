@@ -1245,7 +1245,7 @@ function imSheet(n){IM.sheet=n;const aoa=XLSX.utils.sheet_to_json(IM.wb.Sheets[n
   for(let i=0;i<Math.min(15,aoa.length);i++){if(aoa[i].filter(c=>typeof c==='string'&&c.trim()).length>=2){h=i;break}}
   /* ملف بلا عناوين (مثل تصدير روبوكارد: 966 | الجوال | الاسم) — نعتبر كل الصفوف بيانات */
   const w=Math.max(0,...aoa.slice(0,30).map(r=>r.length));
-  IM.heads=h<0?Array.from({length:w},(_,i)=>'عمود '+(i+1)):(aoa[h]||[]).map((c,i)=>String(c??'').trim()||('عمود '+(i+1)));IM.noHead=h<0;IM.rows=aoa.slice(h+1).filter(r=>r.some(c=>String(c??'').trim()!==''));imGuess();schedule()}
+  IM.heads=h<0?Array.from({length:w},(_,i)=>'عمود '+(i+1)):(aoa[h]||[]).map((c,i)=>String(c??'').trim()||('عمود '+(i+1)));IM.noHead=h<0;IM.rows=aoa.slice(h+1).filter(r=>r.some(c=>String(c??'').trim()!==''));if(fdxDetect())return;imGuess();schedule()}
 const mobN=v=>{let d=AD(String(v??'')).replace(/\D/g,'');if(d.startsWith('00966'))d=d.slice(5);else if(d.startsWith('966')&&d.length>=12)d=d.slice(3);if(/^5\d{8}$/.test(d))d='0'+d;return d};
 function imGuess(){const F=IMF[IM.type].f,H=IM.heads.map(NZ),used=new Set();IM.map={};F.forEach(f=>IM.map[f[0]]=-1);
   for(const pass of [0,1])F.forEach(([k,,,syn])=>{if(IM.map[k]>=0)return;for(const sy of syn.map(NZ)){const i=H.findIndex((h,j)=>!used.has(j)&&(pass?sy.length>=4&&h.includes(sy):h===sy));if(i>=0){IM.map[k]=i;used.add(i);return}}});
@@ -1276,12 +1276,48 @@ function vImport(){const T=IM.type,F=IMF[T].f,miss=F.filter(f=>f[2]&&IM.map[f[0]
   <div class="panel"><h3>الطريقة</h3><ol class="steps"><li>في البرنامج السابق، افتح كل قائمة (العملاء، الموردين، المنتجات، فواتير المبيعات، المشتريات، المصروفات) وصدّرها إلى Excel من زر التصدير.</li><li>ابدأ بـ<b>الأصناف</b> ثم <b>العملاء والموردين</b> ثم <b>الفواتير</b>، حتى تُربط الفواتير بأسماء العملاء الموجودة.</li><li>ارفع الملف هنا، وتأكد أن كل حقل مربوط بالعمود الصحيح من ملفك في المعاينة، ثم اضغط استيراد.</li></ol><p class="hint">السجلات الموجودة مسبقًا (نفس الاسم أو الرمز أو رقم الفاتورة) تُتخطى، فيمكن إعادة رفع الملف نفسه بأمان.</p></div>
   <div class="panel mt"><div class="bar"><b>نوع البيانات:</b>${seg('imType',Object.entries(IMF).map(([k,v])=>[k,v.t]))}</div>
   <div class="acts"><label class="btn" style="display:inline-flex">${IM.wb?'اختيار ملف آخر':'اختيار ملف Excel أو CSV'}<input type="file" id="im-file" accept=".xlsx,.xls,.csv" hidden></label>${IM.wb?`<span><b>${esc(IM.file)}</b> · ${IM.rows.length} صف</span>`:''}${IM.sheets.length>1?`<label style="display:flex;gap:8px;align-items:center">الورقة<select id="im-sheet" style="width:auto">${IM.sheets.map(n=>`<option${n===IM.sheet?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>
-  ${IM.res?`<div class="res">${IM.res}</div>`:''}</div>
+  ${IM.res?`<div class="res">${IM.res}</div>`:''}</div>${fdxNote()}
   ${IM.wb?`<div class="panel mt"><h3>ربط الأعمدة — ${IMF[T].t}</h3><div class="map">${F.map(([k,l,req])=>`<label class="${req&&IM.map[k]<0?'miss':''}"><span>${l}${req?' <span class="req">*</span>':''}</span><select id="im-${k}" data-im="${k}"><option value="-1">— غير موجود في الملف —</option>${IM.heads.map((h,i)=>`<option value="${i}"${IM.map[k]===i?' selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}
   ${party?`<label>تاريخ الرصيد الافتتاحي<input type="date" id="im-date" data-imd="1" value="${esc(IM.date)}"></label>`:''}</div>
   ${party?'<p class="hint">إذا وُجد رصيد مستحق، يُسجَّل كـ«رصيد افتتاحي» على الحساب بدون ضريبة، ولا يدخل في المبيعات أو الإقرار الضريبي.</p>':''}${docs?'<p class="hint">تُستورد كل فاتورة بمبالغها وما دُفع منها، وسطرها وصف عام لأن ملف التصدير لا يحمل الأصناف عادة؛ لذلك لا تؤثر على المخزون. العميل غير الموجود يُضاف تلقائيًا.</p>':''}
   <h3 class="mt">معاينة أول ${Math.min(5,IM.rows.length)} صفوف</h3>${imPreview()||'<p class="hint">لا توجد صفوف.</p>'}
   <div class="mf">${miss.length?`<span class="hint">اربط الحقول المطلوبة أولًا: ${miss.map(f=>f[1]).join('، ')}</span>`:`<button class="btn" data-act="imRun" ${IM.busy?'disabled':''}>${IM.busy?'جارٍ الاستيراد…':`استيراد ${IM.rows.length} صف إلى ${IMF[T].t}`}</button>`}</div></div>`:''}`}
+/* ---------- فودكس: تقرير «المبيعات حسب اليوم» + «عمليات الصندوق» → فاتورة يومية لكل فرع، ومرتجعات كإشعارات دائنة ---------- */
+let FDX={daily:null,cash:null,cashN:0,rets:[],info:null};
+function fdxDetect(){const H=IM.heads.map(NZ),ix=k=>H.indexOf(NZ(k));
+  if(ix('تاريخ العمل')>=0&&ix('النوع')>=0&&ix('القيمة')>=0){const d=ix('تاريخ العمل'),t=ix('النوع'),v=ix('القيمة'),m={};
+    IM.rows.forEach(r=>{const dt=toDate(r[d]);if(!dt)return;const ty=NZ(r[t]),a=num(r[v]);m[dt]=m[dt]||{s:0,r:0};if(ty.includes(NZ('مرتجع')))m[dt].r+=a;else if(ty.includes(NZ('مبيعات')))m[dt].s+=a});
+    FDX.cash=m;FDX.cashN=Object.keys(m).length;
+    if(FDX.daily){fdxBuild();return true}
+    IM.wb=null;IM.rows=[];IM.res=`<b>فودكس:</b> قُرئ ملف عمليات الصندوق (${FDX.cashN} يوم). اختر الآن تقرير <b>«المبيعات حسب اليوم»</b> من فودكس لإكمال الاستيراد.`;schedule();return true}
+  if(ix('يوم')>=0&&ix('صافي المبيعات مع الضريبه')>=0&&ix('الضرائب')>=0){FDX.daily={heads:IM.heads.slice(),rows:IM.rows.slice(),file:IM.file};fdxBuild();return true}
+  FDX={daily:null,cash:null,cashN:0,rets:[],info:null};return false}
+function fdxBuild(){const D=FDX.daily,H=D.heads.map(NZ),ix=k=>H.indexOf(NZ(k)),c={br:ix('الفرع'),ref:ix('مرجع الفرع'),day:ix('يوم'),tot:ix('صافي المبيعات مع الضريبه'),vat:ix('الضرائب'),ret:ix('مبلغ الارجاع'),vd:ix('مبلغ الالغاء'),vq:ix('كميه الالغاء'),n:ix('عدد الطلبات')};
+  const brs=new Set(D.rows.map(r=>String(r[c.br]||'').trim())),multi=brs.size>1,useCash=!!FDX.cash&&!multi,rows=[],rets=[];let days=0,sum=0,vsum=0,vq=0,rsum=0;
+  for(const r of D.rows){const d=toDate(r[c.day]);if(!d)continue;const tot=r2(num(r[c.tot])),vat=r2(num(r[c.vat]));if(!(tot>0))continue;days++;sum+=tot;
+    const ymd=d.replace(/-/g,''),sfx=multi?'-'+(String(r[c.ref]||'').trim()||String(r[c.br]||'').trim()).replace(/[^A-Za-z0-9]/g,'').slice(0,8):'',no='FDX-'+ymd+sfx,br=String(r[c.br]||'').trim();
+    let net=vat>0?r2(vat/0.15):0,zero=r2(tot-net-vat);if(Math.abs(zero)<.05){net=r2(tot-vat);zero=0}
+    const cs=useCash?r2((FDX.cash[d]||{}).s||0):null,mt=r2(net+vat),cm=useCash?Math.min(cs,mt):null;
+    const desc=`مبيعات ${br} (فودكس)${c.n>=0?' — '+Math.round(num(r[c.n]))+' طلب':''}`;
+    if(mt>0)rows.push([no,d,'FDX-SALES',desc,net,vat,mt,mt,useCash?r2(cm):'']);
+    if(zero>=.05)rows.push([no+'-Z',d,'FDX-SALES',`مبيعات غير خاضعة للضريبة — ${br} (فودكس)`,zero,0,zero,zero,useCash?r2(Math.max(0,Math.min(cs-cm,zero))):'']);
+    const ra=c.ret>=0?r2(num(r[c.ret])):0;if(ra>0){rsum+=ra;rets.push({no:'FDX-RET-'+ymd+sfx,ref:mt>0?no:no+'-Z',date:d,amount:ra,cash:useCash&&((FDX.cash[d]||{}).r||0)>0})}
+    if(c.vd>=0){vsum+=num(r[c.vd]);vq+=c.vq>=0?num(r[c.vq]):0}}
+  IM.type='invoices';IM.heads=['رقم الفاتورة','التاريخ','الصنف','الوصف','المبلغ قبل الضريبة','مبلغ الضريبة','الإجمالي شامل الضريبة','المبلغ المدفوع',...(useCash?['منه نقدًا']:[])];
+  IM.rows=rows.map(x=>useCash?x:x.slice(0,8));IM.noHead=false;IM.file='فودكس — '+D.file+(useCash?' + عمليات الصندوق':'');FDX.rets=rets;
+  FDX.info={days,sum:r2(sum),inv:rows.length,rets:rets.length,rsum:r2(rsum),vsum:r2(vsum),vq:Math.round(vq),useCash,multi,cashN:FDX.cashN};imGuess();schedule();return true}
+function fdxNote(){const f=FDX.info;if(!f||IM.type!=='invoices'||!FDX.daily)return'';return`<div class="panel mt" style="border-inline-start:4px solid var(--gold,#c9a227)"><h3>تم التعرف على تقرير فودكس اليومي</h3><ul style="margin:6px 0;line-height:1.9">
+  <li><b>${f.days}</b> يوم · إجمالي المبيعات <b>${fmt(f.sum)}</b> ← ${f.inv} فاتورة يومية (FDX-تاريخ)، ومعها فاتورة «‎-Z» لأي مبيعات غير خاضعة للضريبة.</li>
+  <li>${f.useCash?`الدفع مقسوم <b>نقدي / شبكة</b> من ملف عمليات الصندوق (${f.cashN} يوم).`:f.multi?'أكثر من فرع في التقرير: يُسجَّل الدفع بدون تقسيم نقدي/شبكة.':'<span style="color:var(--brickink)">لتقسيم الدفع نقدي/شبكة: اختر أيضًا ملف <b>«عمليات الصندوق»</b> من فودكس بزر «اختيار ملف آخر».</span>'}</li>
+  <li>المرتجعات: <b>${f.rets}</b> (${fmt(f.rsum)}) ← تُسجَّل إشعارات دائنة مربوطة بفاتورة يومها.</li>
+  <li>الطلبات الملغاة (Void) قبل الدفع: ${f.vq} صنف بقيمة ${fmt(f.vsum)} — للاطلاع فقط، لا أثر محاسبي لها.</li></ul>
+  <p class="hint">الأيام المستوردة سابقًا (نفس رقم الفاتورة) تُتخطى تلقائيًا، فيمكن رفع تقرير فترة متداخلة بأمان. هذه الفواتير لا تُرسل لهيئة الزكاة من هنا لأن فودكس ترسلها.</p></div>`}
+async function fdxRets(){let n=0;const now=new Date().toISOString();
+  for(const x of FDX.rets){if(list('invoices').some(d=>String(d.no).trim()===x.no))continue;const inv=list('invoices').find(d=>String(d.no).trim()===x.ref&&!d.ret);if(!inv)continue;
+    const vr=+inv.vatRate||0,it0=(inv.items||[])[0]||{},price=r2(x.amount/(1+vr/100)),items=[{pid:it0.pid||'',name:'مرتجع مبيعات فودكس',qty:-1,price,disc:0,li:0}],T=totals({items,vatRate:vr}).total;
+    const r={no:x.no,date:x.date,due:x.date,partyId:inv.partyId||'',party:inv.party||null,items,notes:'',vatRate:vr,payments:[{date:x.date,amount:T,method:x.cash?'نقدي':'شبكة'}],status:'issued',ret:true,refId:inv.id,refNo:inv.no,reason:'مرتجع فودكس',ts:x.date+'T21:00:00Z',imported:'foodics'};
+    try{const id=uid();await put('invoices',id,r,1);S.invoices[id]=r;n++}catch(_){}}
+  return n}
 async function imRun(){if(IM.busy)return;const T=IM.type,rows=IM.rows.map(imRow);IM.busy=true;IM.res='';schedule();let add=0,skip=0,err=0,np=0,ob=0,i=0;
   const key=x=>NZ(x).replace(/\s+/g,' ');const now=new Date().toISOString();
   const P=(T==='purchases'||T==='suppliers')?'suppliers':'customers',pmap={},phm={};list(P).forEach(p=>{pmap[key(p.name)]=p;const m=mobN(p.phone);if(m.length>=9)phm[m]=p});
@@ -1297,7 +1333,8 @@ async function imRun(){if(IM.busy)return;const T=IM.type,rows=IM.rows.map(imRow)
       const d={no,date:x.date,due:x.due,partyId:pid,party:p?{name:p.name||'',vat:p.vat||'',cr:p.cr||'',address:p.address||'',phone:p.phone||''}:(x.party?{name:x.party}:null),items:[(()=>{const ip=x.item?list('products').find(q=>q.code===x.item||key(q.name)===key(x.item)):null;return{pid:ip?ip.id:'',name:ip?(ip.name+(x.desc?' — '+x.desc:'')):((T==='purchases'?'فاتورة مشتريات':'فاتورة')+' منقولة من النظام السابق'+(x.desc?' — '+x.desc:'')),qty:1,price:x.net,disc:0}})()],notes:'',vatRate:x.rate,payments:(()=>{const pd=x.paid,c=Math.min(x.cash||0,pd);if(!pd)return[];if(IM.map.cash<0)return[{date:x.date,amount:pd,method:'منقول من النظام السابق'}];return[...(c>0?[{date:x.date,amount:c,method:'نقدي'}]:[]),...(pd-c>.004?[{date:x.date,amount:r2(pd-c),method:'شبكة'}]:[])]})(),status:x.void?'void':'issued',ts:x.date+'T09:00:00Z',imported:'qoyod'};
       if(T==='purchases')d.ref=no;if(await go(T,uid(),d))add++}}}
   catch(e){IM.res=`<b>توقف الاستيراد:</b> امتلأت مساحة البيانات بعد ${add} سجل.`}
-  IM.busy=false;IM.res=IM.res||`<b>اكتمل الاستيراد:</b> أُضيف ${add} سجل إلى ${IMF[T].t}${skip?` · تُخطي ${skip} (موجود مسبقًا أو ناقص)`:''}${np?` · أُنشئ ${np} ${P==='customers'?'عميل':'مورد'} جديد`:''}${ob?` · ${ob} رصيد افتتاحي`:''}${err?` · <span style="color:var(--brickink)">تعذّر حفظ ${err}</span>`:''}.`;toast('اكتمل الاستيراد');schedule()}
+  let fr=0;if(T==='invoices'&&FDX.daily&&FDX.rets.length&&!IM.res){try{fr=await fdxRets()}catch(_){}}
+  IM.busy=false;IM.res=IM.res||(fr?`<b>فودكس:</b> سُجّل ${fr} مرتجع كإشعار دائن. `:'')+`<b>اكتمل الاستيراد:</b> أُضيف ${add} سجل إلى ${IMF[T].t}${skip?` · تُخطي ${skip} (موجود مسبقًا أو ناقص)`:''}${np?` · أُنشئ ${np} ${P==='customers'?'عميل':'مورد'} جديد`:''}${ob?` · ${ob} رصيد افتتاحي`:''}${err?` · <span style="color:var(--brickink)">تعذّر حفظ ${err}</span>`:''}.`;toast('اكتمل الاستيراد');schedule()}
 async function setLogo(file){if(!file)return;if(file.size>8e6){toast('الصورة كبيرة جدًا',1);return}const url=URL.createObjectURL(file);const img=new Image();
   img.onload=async()=>{URL.revokeObjectURL(url);const sc=Math.min(1,600/img.naturalWidth,240/img.naturalHeight);const w=Math.max(1,Math.round(img.naturalWidth*sc)),h=Math.max(1,Math.round(img.naturalHeight*sc));const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
     let d=cv.toDataURL('image/png');if(d.length>180000)d=cv.toDataURL('image/webp',.9);if(d.length>180000){toast('الشعار كبير جدًا، جرّب صورة أصغر',1);return}
