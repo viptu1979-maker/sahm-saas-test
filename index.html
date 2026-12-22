@@ -869,7 +869,7 @@ function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){GLC=null;document.body.classList.toggle('posv',cur==='pos');const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
   if(cur==='setup'&&v.querySelector('#setf')&&v.contains(a)&&a.form)return;
   v.innerHTML=(VIEWS[cur]||vDashboard)();
-  subStrip();applyTouch();{let ins=$('#inst');if(!ins){ins=document.createElement('a');ins.id='inst';ins.href='#';ins.className='out inst';ins.dataset.act='install';ins.textContent='تثبيت التطبيق على الجهاز';$('#nav').appendChild(ins)}ins.hidden=!DIP}
+  subStrip();applyTouch();
   {const n=document.querySelector('[data-nav=customers]');if(n){const k=(ROLE==='admin'||SUPER())?list('customers').filter(c=>c.pending).length:0,h='العملاء'+(k?' ('+k+' ⏳)':'');if(n.dataset.h!==h){n.dataset.h=h;n.textContent=h}}}
   {const n=document.querySelector('[data-nav=maint]');if(n&&mode==='db'){const k=alerts().filter(a=>a.l!=='info').length,h='الصيانة والمواعيد'+(k?` <span class="badge">${k}</span>`:'');if(n.dataset.h!==h){n.innerHTML=h;n.dataset.h=h}}}
   {const c=cfg(),b=$('.brand'),h=`${c.logo?`<img src="${esc(c.logo)}" alt="">`:''}<b>${esc(c.name||'دفتر المحاسبة')}</b><span>${ME?esc(ME.name||ME.email)+' · '+(RL[ROLE]||''):''}</span>`;if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}
