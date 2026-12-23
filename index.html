@@ -278,6 +278,7 @@ body.touch .pos{grid-template-columns:minmax(0,1fr) 420px}@media(max-width:1000p
  body.posv .tile .nm{font-size:clamp(14.5px,1.05vw,19px);padding:10px 12px 0}
  body.posv .tile .pr{font-size:clamp(17px,1.25vw,23px);padding:4px 12px 12px}
  body.posv .pos2{grid-template-columns:clamp(410px,26vw,520px) minmax(0,1fr)}
+ body.posv .pos2{height:calc(100dvh - 20px - var(--subh,0px))}
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -2442,7 +2443,8 @@ function subStrip(){const el=$('#sub');if(!el)return;let h='';
   else if(TEN&&!SUPER()){const ms=+TEN.expMs||0,d=Math.floor((ms-Date.now())/864e5),wa=PLAT.whatsapp?` · للتجديد: <a href="${esc(waLink(PLAT.whatsapp,'مرحبًا، أرغب في تجديد اشتراك '+(TEN.name||'')+' في برنامج المحاسبة'))}" target="_blank" rel="noopener">واتساب ${esc(PLAT.whatsapp)}</a>`:'';
     if(!TEN.active)h=`<div class="strip bad">الحساب موقوف مؤقتًا — للقراءة فقط${wa}</div>`;else if(ms<Date.now())h=`<div class="strip bad">انتهى اشتراككم في ${expDate(ms)} — الحساب للقراءة فقط حتى التجديد${ROLE==='admin'&&PAYON()?' · <a href="#billing"><b>ادفع وجدّد الآن</b></a>':''}${wa}</div>`;else if(d<=14){h=`<div class="strip warn">ينتهي اشتراككم <b>${d?'خلال '+d+' يوم':'اليوم'}</b> — بتاريخ <b>${expDate(ms)}</b>. جدّدوا قبل الانتهاء حتى لا يتحول الحساب للقراءة فقط${ROLE==='admin'&&PAYON()?' · <a href="#billing"><b>جدّد الآن</b></a>':''}${wa}</div>`;subNote(d,ms)}
     else if(ROLE==='admin'&&cur==='dashboard')h=`<div class="strip info">اشتراككم ${TEN.plan?'(باقة '+esc(TEN.plan)+') ':''}ساري حتى <b>${expDate(ms)}</b> — متبقٍ ${d} يوم</div>`}
-  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);document.documentElement.style.setProperty('--subh',(h&&r.height?r.height+parseFloat(cs.marginTop||0)+parseFloat(cs.marginBottom||0):0)+'px')})}
 function subNote(d,ms){if(ROLE!=='admin'||!TEN)return;const k='subnote-'+T+'-'+today();try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}
   setTimeout(()=>{if(!$('#modal').hidden)return;modal(`${mh('تنبيه: قرب انتهاء الاشتراك')}<div class="paytot" style="font-size:40px;margin:6px 0">${d?d+' يوم':'ينتهي اليوم'}</div><p style="text-align:center;margin-top:0">ينتهي اشتراك <b>${esc(TEN.name||'')}</b>${TEN.plan?' في باقة <b>'+esc(TEN.plan)+'</b>':''} بتاريخ <b>${expDate(ms)}</b>.</p><p class="hint" style="text-align:center">بعد الانتهاء يبقى الحساب متاحًا للقراءة فقط، ولا يمكن إصدار فواتير جديدة حتى التجديد.</p><div class="mf">${PAYON()?`<a class="btn" href="#billing" data-act="close">💳 جدّد الآن</a>`:''}${PLAT.whatsapp?`<a class="btn${PAYON()?' ghost':''}" href="${esc(waLink(PLAT.whatsapp,'مرحبًا، أرغب في تجديد اشتراك '+(TEN.name||'')+' في برنامج المحاسبة — ينتهي في '+expDate(ms)))}" target="_blank" rel="noopener">طلب التجديد عبر واتساب</a>`:''}<button class="btn ghost" data-act="close">حسنًا</button></div>`)},400)}
 function resetData(){unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];COLS.forEach(c=>S[c]={});S.settings={};USERS={};TEN=null;SEATS=null;mode='loading';GLC=null}
