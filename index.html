@@ -280,6 +280,30 @@ body.touch .pos{grid-template-columns:minmax(0,1fr) 420px}@media(max-width:1000p
  body.posv .pos2{grid-template-columns:clamp(410px,26vw,520px) minmax(0,1fr)}
  body.posv .pos2{height:calc(100dvh - 20px - var(--subh,0px))}
 }
+
+/* ألوان شاشة نقطة البيع حسب المنشأة */
+body.posv.pt-pink{--bg:#fbe9f0;--panel:#fff;--soft:#fff3f7;--line:#f2c9d8;--brick:#d6336c;--brickink:#b8255b;background:linear-gradient(160deg,#fdeef3 0%,#f9dce7 55%,#f5cfdd 100%) fixed}
+body.posv.pt-lav{--bg:#f1ecfb;--panel:#fff;--soft:#f7f3fd;--line:#ddd0f3;--brick:#7c4dce;--brickink:#6a3bbd;background:linear-gradient(160deg,#f5f1fd 0%,#e9e0f8 55%,#e0d4f4 100%) fixed}
+body.posv.pt-mint{--bg:#e8f6f0;--panel:#fff;--soft:#f2fbf7;--line:#c6e7d9;--brick:#1f8f72;--brickink:#187a61;background:linear-gradient(160deg,#eefaf5 0%,#dcf2e8 55%,#cfeadf 100%) fixed}
+body.posv.pt-pink .tile,body.posv.pt-lav .tile,body.posv.pt-mint .tile{box-shadow:0 2px 8px rgba(120,40,80,.08)}
+body.posv.pt-pink .po,body.posv.pt-lav .po,body.posv.pt-mint .po{box-shadow:0 4px 18px rgba(120,40,80,.10)}
+body.posv.pt-pink #sub .strip,body.posv.pt-pink .pbar2 .btn.ghost{background:#fff7fa}
+
+body.posv.pt-blush{--bg:#fdf6f8;--panel:#fff;--soft:#fff9fb;--line:#f3dbe3;--brick:#e07a9a;--brickink:#c45c7e;background:#fdf6f8}
+body.posv.pt-blush .tile .im{color:#a8476a}
+body.posv.pt-blush .cats2 button{color:#8f3a5b;opacity:.9}
+body.posv.pt-blush .cats2 button.on{opacity:1;background:#e07a9a;color:#fff}
+body.posv.pt-blush .tile{border-color:#f3dbe3;box-shadow:0 2px 10px rgba(200,110,140,.08)}
+body.posv.pt-blush .po{border-color:#f3dbe3;box-shadow:0 4px 20px rgba(200,110,140,.10)}
+body.posv.pt-blush .btn.pay{background:#e07a9a;border-color:#e07a9a}
+body.posv.pt-rose{--bg:#f7efe9;--panel:#fffaf6;--soft:#fbf3ee;--line:#e8d5c4;--brick:#7a2e3b;--brickink:#7a2e3b;background:linear-gradient(160deg,#fbf4ee 0%,#f3e4da 60%,#eedccf 100%) fixed}
+body.posv.pt-rose .tile .im{color:#e9c98f;font-family:inherit}
+body.posv.pt-rose .tile{border-color:#e8d5c4;box-shadow:0 2px 10px rgba(122,46,59,.08)}
+body.posv.pt-rose .tile .pr{color:#7a2e3b}
+body.posv.pt-rose .cats2 button{color:#f6e3c1;opacity:.82}
+body.posv.pt-rose .cats2 button.on{opacity:1;outline:2px solid #c9a464;outline-offset:2px}
+body.posv.pt-rose .po{border-color:#e8d5c4;box-shadow:0 4px 20px rgba(122,46,59,.10)}
+body.posv.pt-rose .btn.pay{background:linear-gradient(135deg,#7a2e3b,#9a4655);border-color:#7a2e3b;color:#f6e3c1}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -867,7 +891,7 @@ function vSetup(){const c=cfg();const F=[['name','اسم المنشأة (عرب�
   <h3 class="full" style="margin:10px 0 0">العنوان الوطني <span class="hint" style="font-weight:400">— إلزامي للفوترة الإلكترونية (المرحلة الثانية)</span></h3>${NADDR.map(([k,l])=>`<label><span>${l}</span><input name="${k}" value="${esc(c[k]||'')}" ${k==='bno'||k==='zip'||k==='addNo'?'inputmode="numeric" dir="ltr"':''}></label>`).join('')}
   <label>نسبة ضريبة القيمة المضافة %<input name="vatRate" type="number" step="any" value="${esc(c.vatRate)}"></label><label>العملة<input name="cur" value="${esc(c.cur)}"></label>
   <label>بادئة رقم الفاتورة<input name="invPrefix" value="${esc(c.invPrefix)}"></label><label>بادئة عرض السعر<input name="quoPrefix" value="${esc(c.quoPrefix)}"></label><label>بادئة المشتريات<input name="purPrefix" value="${esc(c.purPrefix)}"></label>
-  <label>عرض ورق إيصال نقطة البيع<select name="paper"><option value="80"${(c.paper||'80')==='80'?' selected':''}>80 مم</option><option value="58"${c.paper==='58'?' selected':''}>58 مم</option></select></label><label>عبارة أسفل الإيصال<input name="receiptNote" value="${esc(c.receiptNote||'شكرًا لزيارتكم')}"></label>
+  <label>عرض ورق إيصال نقطة البيع<select name="paper"><option value="80"${(c.paper||'80')==='80'?' selected':''}>80 مم</option><option value="58"${c.paper==='58'?' selected':''}>58 مم</option></select></label><label>لون شاشة نقطة البيع<select name="posTheme">${PTHEMES.map(([v,l])=>`<option value="${v}"${(c.posTheme||'')===v?' selected':''}>${l}</option>`).join('')}</select></label><label>عبارة أسفل الإيصال<input name="receiptNote" value="${esc(c.receiptNote||'شكرًا لزيارتكم')}"></label>
   <h3 class="full" style="margin:10px 0 0">صلاحيات نقطة البيع (للكاشير والمحاسب — المدير بلا قيود)</h3>
   <label>الخصم المسموح<select name="posDiscMode">${[['both','نسبة % أو مبلغ'],['pct','نسبة % فقط'],['amt','مبلغ فقط'],['none','ممنوع']].map(([v,l])=>`<option value="${v}"${(c.posDiscMode||'both')===v?' selected':''}>${l}</option>`).join('')}</select></label>
   <label>الحد الأقصى للخصم % من الفاتورة (0 = بلا حد)<input name="posMaxDisc" type="number" step="any" min="0" max="100" value="${esc(c.posMaxDisc||0)}"></label>
@@ -885,7 +909,7 @@ function vSetup(){const c=cfg();const F=[['name','اسم المنشأة (عرب�
 
 const VIEWS={billing:vBilling,acts:vActs,dashboard:vDashboard,invoices:()=>vDocs('invoices'),quotes:()=>vDocs('quotes'),purchases:()=>vDocs('purchases'),porders:vPOrders,products:vProducts,stores:vStores,reps:vReps,offers:vOffers,customers:()=>vParties('customers'),suppliers:()=>vParties('suppliers'),expenses:vExpenses,vouchers:vVouchers,assets:vAssets,reports:vRepHub,platform:vPlatform,monitor:vMonitor,pos:vPOS,finance:vFinance,maint:vMaint,import:vImport,users:vUsers,staff:vStaff,office:vOffice,aichat:vAichat,setup:vSetup};
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function render(){GLC=null;document.body.classList.toggle('posv',cur==='pos');const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
+function render(){GLC=null;document.body.classList.toggle('posv',cur==='pos');{const th=cur==='pos'?cfg().posTheme||'':'';['blush','rose','pink','lav','mint'].forEach(t=>document.body.classList.toggle('pt-'+t,th===t))}const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
   if(cur==='setup'&&v.querySelector('#setf')&&v.contains(a)&&a.form)return;
   v.innerHTML=(VIEWS[cur]||vDashboard)();
   subStrip();applyTouch();
@@ -2166,7 +2190,9 @@ const myShift=()=>ME&&list('sessions').find(x=>x.user===ME.email&&!x.closedAt);
 const shiftOn=()=>cfg().posOpening!=='0';
 const posLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('pos-'+k)||'null');localStorage.setItem('pos-'+k,JSON.stringify(v))}catch(_){return null}};
 const PCOL=['#0f766e','#b45309','#7c3aed','#be123c','#1d4ed8','#4d7c0f','#a21caf','#c2410c','#0e7490','#4338ca','#9f1239','#15803d'];
-const catCol=c=>{if(!c)return'#57534e';let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))>>>0;return PCOL[h%PCOL.length]};
+const PTHEMES=[['','الافتراضي'],['blush','وردي فاتح هادئ 🌸'],['rose','ذهبي وردي (مثل إعلانات المركز) ✨'],['pink','وردي قوي'],['lav','بنفسجي فاتح 💜'],['mint','أخضر نعناعي 🌿']];
+const PPAL={blush:['#f7d6e0','#f4c7d6','#f9e0e8','#efc1d1','#f6d0dc','#f2cad8'],rose:['#7a2e3b','#8c3a48','#6b2733','#9a4655','#80333f','#a0525f'],pink:['#e75480','#c2255c','#f06595','#b5446e','#d6336c','#a7457f','#e64980','#c45a8a','#f0789f','#a61e4d','#d65a92','#b83280'],lav:['#7c5cc4','#9b72cf','#6f4fb3','#a274d8','#8a63c9','#b07fd9','#6a5acd','#9370db','#7e57c2','#ab7ad6','#8e6cc9','#a067c9'],mint:['#2f9e7e','#38a3a5','#3c9d6b','#20897f','#4caf8f','#2b8a6e','#3fa58d','#1f8f72','#52b69a','#25876b','#34a37f','#2c9c8a']};
+const catCol=c=>{const P=PPAL[cfg().posTheme]||PCOL;if(!c)return cfg().posTheme&&PPAL[cfg().posTheme]?P[0]:'#57534e';let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))>>>0;return P[h%P.length]};
 const ini=n=>{const w=String(n||'').trim().split(/\s+/).filter(x=>/^\p{L}/u.test(x));return w.length>1?w[0][0]+w[1][0]:w.length?w[0].slice(0,2):String(n||'').trim().slice(0,2)};
 function posDoc(){const r=+cfg().vatRate,items=POS.cart.filter(l=>+l.qty>0).map(l=>{const g=(+l.qty)*(+l.price);return{...l,disc:r2(+l.dp?g*Math.min(100,+l.dp)/100:Math.min(g,Math.max(0,+l.da||0)))}});const G0=sum(items,it=>it.qty*it.price-it.disc),D=r2(+POS.discP?G0*Math.min(100,+POS.discP)/100:Math.min(G0,+POS.disc||0));
   if(D>0&&items.length){const G=sum(items,it=>it.qty*it.price-it.disc);let left=D;items.forEach((it,i)=>{const sh=i===items.length-1?left:r2(D*(it.qty*it.price-it.disc)/(G||1));left=r2(left-sh);it.disc=r2(it.disc+sh)})}return{items:items.map(({dp,da,...it})=>it),vatRate:r}}
