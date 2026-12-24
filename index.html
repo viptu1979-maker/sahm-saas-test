@@ -923,7 +923,10 @@ const VIEWS={billing:vBilling,acts:vActs,dashboard:vDashboard,invoices:()=>vDocs
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){try{if(ME&&T){const c=cfg(),bl=c.logo||'';if(bl!==(window.__bl??null)){window.__bl=bl;if(bl)posLS('brand',{logo:bl,name:c.name||''});else localStorage.removeItem('pos-brand')}}}catch(_){}GLC=null;document.body.classList.toggle('posv',cur==='pos');{const th=cur==='pos'?cfg().posTheme||'':'';['blush','rose','pink','lav','mint'].forEach(t=>document.body.classList.toggle('pt-'+t,th===t))}const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
   if(cur==='setup'&&v.querySelector('#setf')&&v.contains(a)&&a.form)return;
-  v.innerHTML=(VIEWS[cur]||vDashboard)();
+  /* إعادة الرسم لا تُرجع المحادثة أو الصفحة للبداية ولا تمسح ما يكتبه المستخدم */
+  const cb0=v.querySelector('#chbox'),cbS=cb0?{t:cb0.scrollTop,end:cb0.scrollHeight-cb0.scrollTop-cb0.clientHeight<60}:null,wy=window.scrollY,vk=v.dataset.vk;
+  v.innerHTML=(VIEWS[cur]||vDashboard)();v.dataset.vk=cur;
+  {const cb=v.querySelector('#chbox');if(cb){cb.scrollTop=cbS&&vk===cur&&!cbS.end?cbS.t:cb.scrollHeight}if(vk===cur&&Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy)}
   subStrip();applyTouch();
   {const n=document.querySelector('[data-nav=customers]');if(n){const k=(ROLE==='admin'||SUPER())?list('customers').filter(c=>c.pending).length:0,h='العملاء'+(k?' ('+k+' ⏳)':'');if(n.dataset.h!==h){n.dataset.h=h;n.textContent=h}}}
   {const n=document.querySelector('[data-nav=maint]');if(n&&mode==='db'){const k=alerts().filter(a=>a.l!=='info').length,h='الصيانة والمواعيد'+(k?` <span class="badge">${k}</span>`:'');if(n.dataset.h!==h){n.innerHTML=h;n.dataset.h=h}}}
