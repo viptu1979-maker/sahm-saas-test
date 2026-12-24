@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="google" content="notranslate">
+<title>قيّمي زيارتك</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#fbf3ef,#f3e1e4);color:#3b2228;padding:18px}
+.card{width:100%;max-width:420px;background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(122,46,59,.15);padding:28px 22px;text-align:center}
+h1{font-size:22px;margin:4px 0 6px;color:#7a2e3b}
+p{margin:0 0 14px;color:#7b6266;line-height:1.7}
+.stars{display:flex;justify-content:center;gap:6px;direction:ltr;margin:10px 0 6px}
+.stars button{font-size:44px;line-height:1;background:none;border:0;cursor:pointer;color:#e5d5d8;padding:2px;transition:transform .12s,color .12s}
+.stars button.on{color:#e0a43a}
+.stars button:active{transform:scale(1.2)}
+.lbl{min-height:22px;font-weight:700;color:#7a2e3b;margin-bottom:12px}
+textarea{width:100%;min-height:90px;border:1px solid #ecdfe1;border-radius:14px;padding:12px;font:inherit;resize:vertical;outline:none}
+textarea:focus{border-color:#c9a0a8}
+.btn{margin-top:14px;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7a2e3b,#a0525f);cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.ok{font-size:56px;margin:6px 0}
+.err{color:#b42318;margin-top:10px;min-height:20px}
+</style>
+</head>
+<body>
+<div class="card" id="c">
+  <div style="font-size:34px">🌸</div>
+  <h1>كيف كانت زيارتك؟</h1>
+  <p>رأيك يهمّنا ويساعدنا على تقديم خدمة أفضل.</p>
+  <div class="stars" id="st"></div>
+  <div class="lbl" id="lb"></div>
+  <textarea id="nt" maxlength="500" placeholder="ملاحظة (اختياري)"></textarea>
+  <button class="btn" id="go" disabled>إرسال التقييم</button>
+  <div class="err" id="er"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),t=q.get('t')||'',i=q.get('i')||'',n=0,K='rated-'+t+'-'+i;
+  var L=['','سيئة','مقبولة','جيدة','جيدة جدًا','ممتازة 💖'],st=document.getElementById('st'),go=document.getElementById('go'),er=document.getElementById('er');
+  function done(msg){document.getElementById('c').innerHTML='<div class="ok">💐</div><h1>'+msg+'</h1><p>نسعد بزيارتك دائمًا.</p>'}
+  if(!/^[\w-]{2,64}$/.test(t)||!/^[\w-]{2,64}$/.test(i)){document.getElementById('c').innerHTML='<h1>الرابط غير صحيح</h1><p>امسحي الرمز من الإيصال مرة أخرى.</p>';return}
+  try{if(localStorage.getItem(K)){done('شكرًا لك! تم تسجيل تقييمك');return}}catch(_){}
+  for(var k=1;k<=5;k++){(function(v){var b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',v+' نجوم');b.onclick=function(){n=v;[].forEach.call(st.children,function(x,j){x.classList.toggle('on',j<v)});document.getElementById('lb').textContent=L[v];go.disabled=false};st.appendChild(b)})(k)}
+  firebase.initializeApp({apiKey:"AIzaSyA7F0jUaDVOCj_5aXURvECnE_dhKUXG-MU",authDomain:"sahm-saas-test.firebaseapp.com",projectId:"sahm-saas-test",appId:"1:244475356365:web:557cfcc48411aa19783584"});
+  var db=firebase.firestore();
+  go.onclick=function(){if(!n)return;go.disabled=true;er.textContent='';var o={stars:n,at:firebase.firestore.FieldValue.serverTimestamp()},nt=document.getElementById('nt').value.trim();if(nt)o.note=nt.slice(0,500);
+    db.doc('tenants/'+t+'/ratings/'+i).set(o).then(function(){try{localStorage.setItem(K,'1')}catch(_){}done('شكرًا لك على تقييمك!')}).catch(function(e){if(e&&e.code==='permission-denied'){try{localStorage.setItem(K,'1')}catch(_){}done('تم تسجيل تقييم هذه الزيارة مسبقًا')}else{er.textContent='تعذّر الإرسال، تحقّقي من الاتصال وحاولي مرة أخرى.';go.disabled=false}})};
+})();
+</script>
+</body>
+</html>
