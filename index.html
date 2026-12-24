@@ -460,7 +460,7 @@ function rcpNew(){openForm('products',null,{type:'menu',unit:'كوب',...(ACTS()
 function stock(){const m={};list('products').forEach(p=>{if(!noStk(p))m[p.id]=+p.open||0});
   const mv=(col,sg)=>list(col).forEach(d=>d.status!=='void'&&(d.items||[]).forEach(it=>{const b=sg<0?bomOf(it):null;if(b)b.forEach(x=>{if(x.pid in m)m[x.pid]+=sg*(+it.qty||0)*(+x.q||0)});else if(it.pid in m)m[it.pid]+=sg*(+it.qty||0)}));
   mv('purchases',1);mv('invoices',-1);list('adjustments').forEach(a=>{if(a.pid in m)m[a.pid]+=+a.qty||0});return m}
-function nextNo(col,pre,ret){let mx=0;list(col).forEach(d=>{if(!!d.ret!==!!ret)return;if(pre&&!String(d.no||'').startsWith(pre))return;const m=String(d.no||'').match(/(\d+)\s*$/);if(m)mx=Math.max(mx,+m[1])});return pre+String(mx+1).padStart(4,'0')}
+function nextNo(col,pre,ret){let mx=0;list(col).forEach(d=>{if(!!d.ret!==!!ret)return;const no=String(d.no||'');if(pre&&!no.startsWith(pre))return;/* الرقم بعد البادئة فقط: بادئة تنتهي برقم (مثل POS1) لا تدخل في العدّاد */const m=(pre?no.slice(pre.length):no).match(/(\d+)\s*$/);if(m)mx=Math.max(mx,+m[1])});return pre+String(mx+1).padStart(4,'0')}
 function partyOf(col,d){const pc=col==='purchases'?'suppliers':'customers';const live=S[pc][d.partyId];return live||d.party||{name:col==='purchases'?'—':'عميل نقدي'}}
 const chip=([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`;
 
