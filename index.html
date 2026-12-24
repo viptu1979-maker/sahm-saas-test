@@ -514,7 +514,7 @@ async function sessGate(u){sessStop();SESSEND=false;const r=db.doc('sess/'+u.uid
   try{const sn=await r.get(),x=sn.exists?sn.data():null,at=x&&x.at&&x.at.toMillis?x.at.toMillis():0,age=Date.now()-at;
     if(x&&x.sid!==SID&&age<SESS_MIN*6e4){const left=Math.max(1,Math.ceil((SESS_MIN*6e4-age)/6e4));await firebase.auth().signOut();
       setTimeout(()=>gateMsg(`هذا الحساب مسجّل دخول الآن على جهاز آخر${x.ua?' ('+x.ua+')':''}. سجّل الخروج منه أولًا، أو حاول بعد ${left} ${left>2&&left<11?'دقائق':'دقيقة'} من آخر نشاط عليه.`),80);return false}
-    await r.set({sid:SID,at:firebase.firestore.FieldValue.serverTimestamp(),ua:devName(),tenant:x&&x.tenant||''})}catch(_){/* بلا اتصال: لا نمنع الدخول */}
+    r.set({sid:SID,at:firebase.firestore.FieldValue.serverTimestamp(),ua:devName(),tenant:x&&x.tenant||''}).catch(()=>{})}catch(_){/* بلا اتصال: لا نمنع الدخول */}
   SESSOK=true;SESSW=0;SESSI=setInterval(()=>sessBeat(),30000);setTimeout(()=>sessBeat(true),4000);
   SESSU=r.onSnapshot(sn=>{if(SESSEND||!SESSOK)return;const x=sn.exists?sn.data():null;
     if(!x){if(!sn.metadata.fromCache){SESSEND=true;sessStop();firebase.auth().signOut();setTimeout(()=>gateMsg('أنهى المدير جلستك. يمكنك الدخول من جديد.'),80)}return}
@@ -563,15 +563,16 @@ async function init(){const C=window.FIREBASE_CONFIG||{};showGate();$('#gate-log
   $('#lg-forgot').onclick=async e=>{e.preventDefault();const em=$('#lg-email').value.trim();if(!em){gateMsg('اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور».');return}try{await firebase.auth().sendPasswordResetEmail(em);gateMsg('أُرسل رابط تعيين كلمة المرور إلى بريدك.')}catch(err){gateMsg(fbErr(err))}};
   firebase.auth().onAuthStateChanged(async u=>{stopData();if(!u){sessStop();showGate();return}secLogin(u);
     const isSup=(u.email||'').toLowerCase()===String(window.SUPER_EMAIL||'').trim().toLowerCase(),PK='pf-'+u.uid,ref=db.doc('users/'+u.uid);
-    if(!isSup&&!(await sessGate(u)))return;
     const pf=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'null')}catch(_){return null}})();
+    /* التحقق من «جهاز واحد» يعمل بالتوازي مع تحميل الحساب بدل أن يسبقه */
+    const sg=isSup?Promise.resolve(true):sessGate(u);
     const keep=(d,ten)=>{try{localStorage.setItem(PK,JSON.stringify({d,ten}))}catch(_){}};
     const enter=(d,ten)=>{ME={uid:u.uid,email:u.email,...d};if(d.email&&u.email&&String(d.email).toLowerCase()!==String(u.email).toLowerCase()&&!isPosMail(u.email)){ME.email=u.email;db.doc('users/'+u.uid).update({email:u.email,oldEmails:firebase.firestore.FieldValue.arrayUnion(d.email)}).catch(()=>{})}ROLE=RL[d.role]?d.role:'viewer';T=HOME=d.tenant;if(ten)TEN=ten;
       if(ROLE==='cashier'){pinSave(u.email,d.name);sessionStorage.removeItem('lgform')}PIN.busy=0;PIN.u=null;PIN.v='';hideGate();startData();applyRole();setTimeout(pwForce,600)};
     const kick=async m=>{try{localStorage.removeItem(PK)}catch(_){}await firebase.auth().signOut();setTimeout(()=>gateMsg(m),60)};
     const bad=d=>!d?'هذا الحساب غير مضاف إلى البرنامج. اطلب من المدير إضافتك.':d.deleted?'هذا الحساب محذوف. راجع المدير.':d.active!==true?'حسابك موقوف. راجع المدير.':!d.tenant?'هذا الحساب غير مرتبط بأي منشأة. راجع مزوّد الخدمة.':'';
     // دخول سريع: بيانات الحساب محفوظة على هذا الجهاز من آخر دخول، ويُتحقق منها في الخلفية
-    if(pf&&pf.d&&!bad(pf.d)&&(isSup||(pf.ten&&pf.ten.acc!==false))){enter(pf.d,pf.ten);
+    if(pf&&pf.d&&!bad(pf.d)&&(isSup||(pf.ten&&pf.ten.acc!==false))){enter(pf.d,pf.ten);sg.then(ok=>{if(!ok)stopData()}).catch(()=>{});
       (async()=>{try{const s=await ref.get(),d=s.exists?s.data():null,m=bad(d);if(m)return kick(m);
         if(d.tenant!==pf.d.tenant||d.role!==pf.d.role){keep(d,null);location.reload();return}
         let ten=pf.ten;if(!isSup){const ts=await db.doc('tenants/'+d.tenant).get();if(!ts.exists)return kick('حساب المنشأة غير موجود. راجع مزوّد الخدمة.');ten={...ts.data(),id:ts.id};if(ten.acc===false)return kick(ACC_OFF)}
@@ -581,7 +582,7 @@ async function init(){const C=window.FIREBASE_CONFIG||{};showGate();$('#gate-log
       if(isSup&&(!s.exists||!s.data().tenant)){const tr=db.doc('tenants/sahm');if(!(await tr.get()).exists)await tr.set({name:'سهم الأمان للمراقبة الأمنية',active:true,expMs:4102444800000,plan:'مالك المنصة',home:true,createdAt:new Date().toISOString()});await ref.set({name:'المدير',email:u.email,role:'admin',active:true,tenant:'sahm',createdAt:new Date().toISOString()});s=await ref.get()}
       const d=s.exists?s.data():null,m=bad(d);if(m){clearTimeout(slow);gateMsg(m);await firebase.auth().signOut();return}
       let ten=null;if(!isSup){const p0=pre&&ct===d.tenant?await pre:null,ts=p0&&p0.exists?p0:await db.doc('tenants/'+d.tenant).get();if(!ts.exists){clearTimeout(slow);gateMsg('حساب المنشأة غير موجود. راجع مزوّد الخدمة.');await firebase.auth().signOut();return}ten={...ts.data(),id:ts.id};if(ten.acc===false){clearTimeout(slow);gateMsg(ACC_OFF);await firebase.auth().signOut();return}}
-      clearTimeout(slow);keep(d,ten);enter(d,ten)}
+      if(!(await sg)){clearTimeout(slow);return}clearTimeout(slow);keep(d,ten);enter(d,ten)}
     catch(err){clearTimeout(slow);gateMsg('تعذّر التحقق من الحساب — '+fbErr(err));await firebase.auth().signOut()}})}
 function rePin(id){const u=USERS[id];if(!u)return;modal(`${mh('تغيير الرقم السري: '+esc(u.name||''))}<form id="rpf" class="fgrid"><label><span>الرقم السري الجديد (4 إلى 6 أرقام)</span><input name="a" inputmode="numeric" autocomplete="off" dir="ltr" required></label><p class="hint full">يُنشأ للكاشير دخول جديد بنفس الاسم والصلاحية، ويُلغى الرقم القديم فورًا. مبيعاته السابقة تبقى باسمه.</p><div class="mf"><button class="btn" type="submit">حفظ</button><button type="button" class="btn ghost" data-act="close">إلغاء</button></div></form>`);
   $('#rpf').onsubmit=async e=>{e.preventDefault();const pin=AD(readForm(e.target).a),b=e.target.querySelector('[type=submit]');if(!/^\d{4,6}$/.test(pin)){toast('الرقم السري من 4 إلى 6 أرقام',1);return}b.disabled=true;let app2,cr;
