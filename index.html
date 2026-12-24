@@ -517,12 +517,15 @@ async function sessGate(u){sessStop();SESSEND=false;const r=db.doc('sess/'+u.uid
     r.set({sid:SID,at:firebase.firestore.FieldValue.serverTimestamp(),ua:devName(),tenant:x&&x.tenant||''}).catch(()=>{})}catch(_){/* بلا اتصال: لا نمنع الدخول */}
   SESSOK=true;SESSW=0;SESSI=setInterval(()=>sessBeat(),30000);setTimeout(()=>sessBeat(true),4000);
   SESSU=r.onSnapshot(sn=>{if(SESSEND||!SESSOK)return;const x=sn.exists?sn.data():null;
-    if(!x){if(!sn.metadata.fromCache){SESSEND=true;sessStop();firebase.auth().signOut();setTimeout(()=>gateMsg('أنهى المدير جلستك. يمكنك الدخول من جديد.'),80)}return}
+    if(!x){if(!sn.metadata.fromCache){SESSEND=true;sessStop();firebase.auth().signOut();let o=null;try{o=JSON.parse(localStorage.getItem('acc-out')||'null')}catch(_){}const local=o&&Date.now()-o.t<20000;setTimeout(()=>gateMsg(local?(o.why==='idle'?'سُجّل الخروج تلقائيًا من نافذة أخرى للبرنامج على هذا الجهاز بسبب عدم النشاط.':'سُجّل الخروج من نافذة أخرى للبرنامج على هذا الجهاز.'):'أنهى المدير جلستك. يمكنك الدخول من جديد.'),80)}return}
     if(x.sid!==SID){SESSEND=true;sessStop();firebase.auth().signOut();setTimeout(()=>gateMsg('تم الدخول بحسابك من جهاز آخر'+(x.ua?' ('+x.ua+')':'')+' بعد انقطاع نشاطك هنا، فسُجّل خروجك من هذا الجهاز.'),80)}},()=>{});
   return true}
-async function sessEnd(){const u=firebase.auth().currentUser;const ok=SESSOK;SESSEND=true;sessStop();if(u&&ok)try{await db.doc('sess/'+u.uid).delete()}catch(_){}}
-const signOutAll=()=>sessEnd().then(()=>firebase.auth().signOut());
-function bump(){LASTACT=Date.now();clearTimeout(idleT);if(ME)idleT=setTimeout(()=>{signOutAll();gateMsg('تم تسجيل خروجك تلقائيًا بعد '+(window.IDLE_MINUTES||10)+' دقائق من عدم النشاط.')},(window.IDLE_MINUTES||10)*6e4)}
+async function sessEnd(why){try{localStorage.setItem('acc-out',JSON.stringify({t:Date.now(),why:why||''}))}catch(_){}const u=firebase.auth().currentUser;const ok=SESSOK;SESSEND=true;sessStop();if(u&&ok)try{await db.doc('sess/'+u.uid).delete()}catch(_){}}
+const signOutAll=why=>sessEnd(why).then(()=>firebase.auth().signOut());
+/* مهلة عدم النشاط مشتركة بين نوافذ البرنامج على نفس الجهاز: نافذة نائمة لا تُخرج نافذة يعمل عليها المستخدم */
+let LACTW=0;const IDLEMS=()=>(window.IDLE_MINUTES||10)*6e4,sharedAct=()=>{try{return Math.max(LASTACT,+localStorage.getItem('acc-lastact')||0)}catch(_){return LASTACT}};
+function idleArm(ms){clearTimeout(idleT);if(ME)idleT=setTimeout(()=>{const left=IDLEMS()-(Date.now()-sharedAct());if(left>1000)return idleArm(left);signOutAll('idle');gateMsg('تم تسجيل خروجك تلقائيًا بعد '+(window.IDLE_MINUTES||10)+' دقائق من عدم النشاط.')},ms)}
+function bump(){LASTACT=Date.now();if(LASTACT-LACTW>5000){LACTW=LASTACT;try{localStorage.setItem('acc-lastact',String(LASTACT))}catch(_){}}idleArm(IDLEMS())}
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
 function startData(){const timer=setTimeout(()=>{if(mode==='loading')banner('تعذّر الوصول إلى البيانات حتى الآن. تحقق من الاتصال بالإنترنت.')},10000);
   const CL=ROLE==='cashier'?COLS.filter(c=>!['quotes','expenses','journals','contracts','tickets','suppliers','transfers'].includes(c)):isRep()?repCols():COLS;let left=CL.length+2;const ready=()=>{if(--left===0){clearTimeout(timer);mode='db';banner('')}};
