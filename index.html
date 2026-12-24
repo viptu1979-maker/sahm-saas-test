@@ -550,7 +550,7 @@ function ssoBind(){const f=$('#ssof'),lf=$('#loginf'),msg=t=>{$('#sso-msg').text
       const c=await app.auth().signInWithEmailAndPassword(em,pw.length>=6?pw:pw.padEnd(6,'0'));const tk=await ssoExchange(await c.user.getIdToken(),code);await app.auth().signOut().catch(()=>{});
       try{localStorage.setItem('ssoCode',code)}catch(_){}$('#sso-pass').value='';await firebase.auth().signInWithCustomToken(tk);f.hidden=true;lf.hidden=false;msg('')}
     catch(err){try{app&&await app.auth().signOut()}catch(_){}msg(err&&/invalid-credential|wrong-password|user-not-found|invalid-login/.test(err.code||'')?'اسم المستخدم أو كلمة المرور غير صحيحة':err&&err.code?fbErr(err):(err&&err.message)||'تعذّر الدخول')}b.disabled=false}}
-async function init(){const C=window.FIREBASE_CONFIG||{};showGate();$('#gate-logo').src=DEFAULT_LOGO;
+async function init(){const C=window.FIREBASE_CONFIG||{};showGate();$('#gate-logo').src=(posLS('brand')||{}).logo||DEFAULT_LOGO;
   if(!C.apiKey||!C.projectId){gateMsg('لم تُضبط إعدادات Firebase بعد: الصق إعدادات مشروعك في FIREBASE_CONFIG أعلى ملف index.html.');$('#loginf button[type=submit]').disabled=true;return}
   if(typeof firebase==='undefined'){gateMsg('تعذّر تحميل مكتبات Firebase — تحقق من الاتصال بالإنترنت ثم حدّث الصفحة.');return}
   firebase.initializeApp(C);db=firebase.firestore();try{db.enablePersistence&&db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}if(!navigator.onLine)setTimeout(()=>banner(offMsg),500);
@@ -917,7 +917,7 @@ function vSetup(){const c=cfg();const F=[['name','اسم المنشأة (عرب�
 
 const VIEWS={billing:vBilling,acts:vActs,dashboard:vDashboard,invoices:()=>vDocs('invoices'),quotes:()=>vDocs('quotes'),purchases:()=>vDocs('purchases'),porders:vPOrders,products:vProducts,stores:vStores,reps:vReps,offers:vOffers,customers:()=>vParties('customers'),suppliers:()=>vParties('suppliers'),expenses:vExpenses,vouchers:vVouchers,assets:vAssets,reports:vRepHub,platform:vPlatform,monitor:vMonitor,pos:vPOS,finance:vFinance,maint:vMaint,import:vImport,users:vUsers,staff:vStaff,office:vOffice,aichat:vAichat,setup:vSetup};
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function render(){GLC=null;document.body.classList.toggle('posv',cur==='pos');{const th=cur==='pos'?cfg().posTheme||'':'';['blush','rose','pink','lav','mint'].forEach(t=>document.body.classList.toggle('pt-'+t,th===t))}const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
+function render(){try{if(ME&&T){const c=cfg(),bl=c.logo||'';if(bl!==(window.__bl??null)){window.__bl=bl;if(bl)posLS('brand',{logo:bl,name:c.name||''});else localStorage.removeItem('pos-brand')}}}catch(_){}GLC=null;document.body.classList.toggle('posv',cur==='pos');{const th=cur==='pos'?cfg().posTheme||'':'';['blush','rose','pink','lav','mint'].forEach(t=>document.body.classList.toggle('pt-'+t,th===t))}const v=$('#view'),a=document.activeElement,aid=a&&a.id&&v.contains(a)?a.id:null,pos=aid&&a.selectionStart;
   if(cur==='setup'&&v.querySelector('#setf')&&v.contains(a)&&a.form)return;
   v.innerHTML=(VIEWS[cur]||vDashboard)();
   subStrip();applyTouch();
@@ -2436,7 +2436,7 @@ function instApp(){if(DIP){DIP.prompt();DIP.userChoice.finally(()=>{DIP=null;gat
   ${and||!ios?st('🤖 أندرويد',['افتح '+location.host+' في <b>Chrome</b>','اضغط القائمة <b>⋮</b> أعلى الشاشة','اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية»']):''}
   ${!ios&&!and?st('💻 ويندوز / ماك',['افتح '+location.host+' في <b>Chrome</b> أو <b>Edge</b>','اضغط أيقونة التثبيت ⊕ في آخر شريط العنوان، أو القائمة ⋮ ثم «تثبيت»','يظهر التطبيق في قائمة ابدأ وسطح المكتب']):''}
   ${APK&&!ios?`<a class="btn ghost" href="${APK}" download="sahm-alaman.apk">⬇ تحميل تطبيق أندرويد (APK)</a>`:''}</div><div class="mf"><button type="button" class="btn" data-act="close">تم</button></div>`)}
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:'){const hadC=!!navigator.serviceWorker.controller,t0=Date.now();let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadC||rl)return;rl=1;const busy=typeof POS!=='undefined'&&POS.cart&&POS.cart.length;if(Date.now()-t0<20000&&!busy&&$('#modal').hidden)location.reload();else toast('يوجد تحديث جديد للبرنامج — يُطبَّق عند فتحه في المرة القادمة')});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 const offMsg='غير متصل بالإنترنت — العمليات تُحفظ على الجهاز وتُرفع تلقائيًا عند عودة الاتصال.';
 addEventListener('offline',()=>banner(offMsg));addEventListener('online',()=>{if($('#banner').textContent===offMsg)banner('');toast('عاد الاتصال — تتم مزامنة البيانات')});
 function applyTouch(){document.body.classList.toggle('touch',TOUCH())}
