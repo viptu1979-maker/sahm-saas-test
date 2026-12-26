@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.hudoorakhr.acc.twa",
+    "sha256_cert_fingerprints": ["BD:CD:6C:EB:86:6F:6E:41:AB:DF:BF:82:50:F3:DB:B1:E5:76:E1:0F:D9:67:67:1E:6D:FE:5E:13:77:ED:F4:C6"]
+  }
+}]
