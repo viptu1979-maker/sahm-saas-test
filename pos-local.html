@@ -638,7 +638,7 @@ const zDays=()=>{const z=TEN&&TEN.zatca;if(!z||!z.on||!z.certTo)return null;cons
 const zChip=d=>{if(!d||d.opening||d.status!=='issued')return'';const z=d.zatca;if(!z)return ZON()?chip(['⏳ لم تُرسل للهيئة بعد','warn']):'';const x=ZST[z.st];return x?chip(x):''};
 async function zCall(path,body){const tk=await firebase.auth().currentUser.getIdToken();const r=await fetch(Z_URL+path,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({tid:T,...body})});let j={};try{j=await r.json()}catch(_){}if(!r.ok)throw new Error(j.error||'تعذّر الاتصال');return j}
 const ZQ={};
-function zHook(col,id,b){if(col!=='invoices'||!ZON()||!b||b.status!=='issued'||b.opening||b.zatca||ZQ[id])return;ZQ[id]=1;setTimeout(()=>zSend(id,1).finally(()=>delete ZQ[id]),400)}
+function zHook(col,id,b){if(col!=='invoices'||!ZON()||!b||b.status!=='issued'||b.opening||b.prev||b.zatca||ZQ[id])return;ZQ[id]=1;setTimeout(()=>zSend(id,1).finally(()=>delete ZQ[id]),400)}
 async function zSend(id,quiet,force){try{const r=await zCall('submit',{id,force:!!force});if(r.st==='blocked'||r.st==='rejected')toast(r.st==='blocked'?'الفاتورة لم تُرسل للهيئة: أكمل العنوان الوطني للعميل':'رفضت الهيئة الفاتورة — افتحها لترى السبب',1);else if(!quiet)toast(r.st==='cleared'?'✅ اعتمدت الهيئة الفاتورة':r.st==='reported'?'✅ أُبلغت الهيئة بالفاتورة':r.st==='error'?'تعذّر الاتصال بالهيئة — سيُعاد الإرسال تلقائيًا':'تم');return r}catch(e){if(!quiet)toast(e.message,1)}}
 function zBox(d,id){if(!d||d.opening||d.status!=='issued'||(!ZON()&&!d.zatca))return'';const z=d.zatca||{},can=ROLE==='admin'||ROLE==='accountant'||SUPER();
   const msg=z.st==='blocked'?z.msg:z.st==='rejected'?'الفاتورة غير معتمدة نظاميًا. ألغِها وأصدر فاتورة جديدة بعد تصحيح السبب.':z.st==='error'?(z.msg||''):'';
@@ -1296,7 +1296,9 @@ const IMF={
   invoices:{t:'فواتير المبيعات',f:DSYN('العميل','customer')},
   purchases:{t:'فواتير المشتريات',f:DSYN('المورد','supplier').map(x=>x[0]==='party'?[x[0],x[1],x[2],[...x[3],'vendor','supplier name']]:x)},
   hist:{t:'زيارات سابقة للعملاء',f:[['phone','الجوال',0,['الجوال','رقم الجوال','الهاتف','phone','mobile']],['party','اسم العميل',0,['العميله','العميل','اسم العميل','اسم العميله','customer','customer name']],['date','التاريخ',1,['التاريخ','تاريخ الطلب','date','order date']],['no','رقم الإيصال',0,['رقم الايصال','رقم الفاتوره','مرجع الطلب','receipt','reference']],['item','الخدمة',1,['الخدمه','الصنف','المنتج','اسم المنتج','product','service','item']],['qty','الكمية',0,['الكميه','qty','quantity']],['amount','المبلغ',0,['المبلغ','الاجمالي','المجموع','شامل الضريبه','total','amount','subtotal']]]},
+  prev:{t:'فواتير نقطة بيع سابقة',f:null},
   expenses:{t:'المصروفات',f:[['date','التاريخ',1,['التاريخ','date']],['category','البند / الحساب',0,['البند','الحساب','اسم الحساب','الفئه','التصنيف','نوع المصروف','category','account','expense account']],['desc','الوصف',0,['الوصف','البيان','ملاحظات','description','notes','memo']],['amount','المبلغ قبل الضريبة',0,['المبلغ قبل الضريبه','المبلغ','الصافي','amount','subtotal','net amount']],['total','الإجمالي شامل الضريبة',0,['الاجمالي','الاجمالي شامل الضريبه','total','total amount']],['vat','الضريبة',0,['الضريبه','مبلغ الضريبه','vat','tax','vat amount']],['ref','المرجع',0,['المرجع','رقم المرجع','رقم الايصال','reference','ref']]]}};
+IMF.prev.f=IMF.hist.f;
 const IM={type:'customers',wb:null,file:'',sheets:[],sheet:'',heads:[],rows:[],map:{},date:'',busy:false,res:''};
 let xlsxP=null;
 function loadXLSX(){if(window.XLSX)return Promise.resolve();return xlsxP||(xlsxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>{const f=document.createElement('script');f.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';f.onload=res;f.onerror=()=>{xlsxP=null;rej()};document.head.appendChild(f)};document.head.appendChild(s)}))}
@@ -1325,7 +1327,7 @@ function money(r,a,b){const rate=cfg().vatRate/100,hasV=IM.map.vat>=0;let net=nu
 function imRow(r){const T=IM.type;
   if(T==='customers'||T==='suppliers')return{name:gs(r,'name'),vat:AD(gs(r,'vat')).replace(/\D/g,''),cr:AD(gs(r,'cr')),phone:mobN(gs(r,'phone'))||AD(gs(r,'phone')),email:gs(r,'email'),address:gs(r,'address'),balance:r2(num(gv(r,'balance')))};
   if(T==='products'){const ty=NZ(gv(r,'type')),svc=ty.includes('خدم')||ty.includes('service');return{name:gs(r,'name'),code:AD(gs(r,'code')),type:svc?'service':'goods',unit:gs(r,'unit')||'حبة',cost:num(gv(r,'cost')),price:num(gv(r,'price')),priceIncl:/شامل|incl/i.test(IM.heads[IM.map.price]||'')?'1':'0',costIncl:/شامل|incl/i.test(IM.heads[IM.map.cost]||'')?'1':'0',open:svc?0:num(gv(r,'open')),min:num(gv(r,'min')),...(gs(r,'cat')?{cat:gs(r,'cat')}:{})}}
-  if(T==='hist')return{phone:mobN(gs(r,'phone')),party:gs(r,'party'),date:toDate(gv(r,'date')),no:AD(gs(r,'no')),item:gs(r,'item'),qty:IM.map.qty>=0?num(gv(r,'qty')):1,amount:r2(num(gv(r,'amount')))};
+  if(T==='hist'||T==='prev')return{phone:mobN(gs(r,'phone')),party:gs(r,'party'),date:toDate(gv(r,'date')),no:AD(gs(r,'no')),item:gs(r,'item'),qty:IM.map.qty>=0?num(gv(r,'qty')):1,amount:r2(num(gv(r,'amount')))};
   if(T==='expenses'){const m=money(r,'amount');return{date:toDate(gv(r,'date')),category:gs(r,'category')||'أخرى',desc:gs(r,'desc'),amount:m.net,vat:m.vat,ref:AD(gs(r,'ref')),method:'نقدي'}}
   const m=money(r,'net'),st=NZ(gv(r,'status'));let pd;
   if(IM.map.paid>=0)pd=num(gv(r,'paid'));else if(IM.map.remain>=0)pd=m.tot-num(gv(r,'remain'));else pd=(st.includes('مدفوع')||st==='paid')&&!st.includes('غير')&&!st.includes('جزئ')?m.tot:0;
@@ -1333,7 +1335,7 @@ function imRow(r){const T=IM.type;
 function imPreview(){const T=IM.type,rows=IM.rows.slice(0,5).map(imRow);
   if(T==='customers'||T==='suppliers')return tbl([['الاسم'],['الرقم الضريبي'],['الجوال'],['الرصيد','num']],rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.vat)}</td><td>${esc(x.phone)}</td><td class="num">${fmt(x.balance)}</td></tr>`));
   if(T==='products')return tbl([['الرمز'],['الصنف'],['النوع'],['التكلفة','num'],['البيع','num'],['الكمية','num']],rows.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${x.type==='service'?'خدمة':x.type==='menu'?'وصفة':'مخزني'}</td><td class="num">${fmt(x.cost)}</td><td class="num">${fmt(x.price)}</td><td class="num">${qf(x.open)}</td></tr>`));
-  if(T==='hist')return tbl([['التاريخ'],['الإيصال'],['العميل'],['الجوال'],['الخدمة'],['الكمية','num'],['المبلغ','num']],rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.no)}</td><td>${esc(x.party)}</td><td>${esc(x.phone)}</td><td>${esc(x.item)}</td><td class="num">${qf(x.qty)}</td><td class="num">${fmt(x.amount)}</td></tr>`));
+  if(T==='hist'||T==='prev')return tbl([['التاريخ'],['الإيصال'],['العميل'],['الجوال'],['الخدمة'],['الكمية','num'],['المبلغ','num']],rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.no)}</td><td>${esc(x.party)}</td><td>${esc(x.phone)}</td><td>${esc(x.item)}</td><td class="num">${qf(x.qty)}</td><td class="num">${fmt(x.amount)}</td></tr>`));
   if(T==='expenses')return tbl([['التاريخ'],['البند'],['الوصف'],['المبلغ','num'],['الضريبة','num']],rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}</td><td class="num">${fmt(x.amount)}</td><td class="num">${fmt(x.vat)}</td></tr>`));
   return tbl([['الرقم'],['التاريخ'],[T==='purchases'?'المورد':'العميل'],['قبل الضريبة','num'],['الضريبة','num'],['الإجمالي','num'],['المدفوع','num']],rows.map(x=>`<tr><td>${esc(x.no)}${x.void?' <span class="chip void">ملغاة</span>':''}</td><td>${esc(x.date)}</td><td>${esc(x.party)}</td><td class="num">${fmt(x.net)}</td><td class="num">${fmt(x.vat)}</td><td class="num">${fmt(x.tot)}</td><td class="num">${fmt(x.paid)}</td></tr>`))}
 function vImport(){const T=IM.type,F=IMF[T].f,miss=F.filter(f=>f[2]&&IM.map[f[0]]<0);if(!IM.date)IM.date=today();
@@ -1384,6 +1386,17 @@ async function fdxRets(){let n=0;const now=new Date().toISOString();
     const r={no:x.no,date:x.date,due:x.date,partyId:inv.partyId||'',party:inv.party||null,items,notes:'',vatRate:vr,payments:[{date:x.date,amount:T,method:x.cash?'نقدي':'شبكة'}],status:'issued',ret:true,refId:inv.id,refNo:inv.no,reason:'مرتجع فودكس',ts:x.date+'T21:00:00Z',imported:'foodics'};
     try{const id=uid();await put('invoices',id,r,1);S.invoices[id]=r;n++}catch(_){}}
   return n}
+async function imPrev(rows){IM.e1='';const key=x=>NZ(x).replace(/\s+/g,' '),pm={},phm={},prd={};list('customers').forEach(p=>{pm[key(p.name)]=p;const m=mobN(p.phone);if(m.length>=9)phm[m]=p});list('products').forEach(p=>prd[key(p.name)]=p);
+  const have=new Set(list('invoices').map(d=>String(d.no).trim())),g={},ord=[];let skip=0,add=0,err=0,i=0,np=0;
+  rows.forEach(x=>{if(!x.date||!x.item)return;const k=x.no||(x.date+'|'+(x.phone||x.party||''));if(!g[k]){g[k]={x,ls:[]};ord.push(k)}g[k].ls.push(x)});
+  for(const k of ord){const{x,ls}=g[k],no='OD-'+(x.no||k.replace(/[^\dA-Za-z]/g,'').slice(-12));if(++i%20===0)toast(`جارٍ الاستيراد… ${i} / ${ord.length}`);if(have.has(no)){skip++;continue}
+    const p=(x.phone&&x.phone.length>=9?phm[x.phone]:null)||(x.party?pm[key(x.party)]:null);if(p)np++;
+    const items=ls.map(l=>{const q=+l.qty||1,pr=prd[key(l.item)];return{pid:pr?pr.id:'',name:pr?pr.name:l.item,qty:q,price:r2(l.amount/q),disc:0}});
+    const T=r2(sum(ls,l=>+l.amount||0));
+    const d={no,date:x.date,due:x.date,partyId:p?p.id:'',party:p?{name:p.name||'',vat:p.vat||'',cr:p.cr||'',address:p.address||'',phone:p.phone||''}:null,items,notes:'منقولة من النظام السابق (أودو)'+(x.no?' — إيصال '+x.no:''),vatRate:0,
+      payments:T?[{date:x.date,amount:T,method:'منقول من النظام السابق',acc:'3301'}]:[],status:'issued',pos:true,cashier:'',ts:x.date+'T12:00:00Z',imported:'odoo',prev:true};
+    try{await put('invoices',uid(),d,1);have.add(no);add++}catch(e){err++;if(!IM.e1)IM.e1=String(e&&(e.code||e.message)||e);if(e&&(e.code==='expired'||/quota/.test(e.code||'')))break}}
+  IM.busy=false;IM.res=`<b>اكتمل:</b> أُضيفت <b>${add}</b> فاتورة سابقة (${np} منها مربوطة بعميلة)${skip?` · تُخطيت ${skip} موجودة مسبقًا`:''}${err?` · <span style="color:var(--brickink)">تعذّر حفظ ${err} (${esc(IM.e1||'')})</span>`:''}. تدخل تقارير المبيعات بتواريخها، ولا تدخل الصندوق ولا الورديات ولا الولاء، وتحصيلها مسجَّل على «جاري المالك» لأن نقدها استُلم في النظام السابق.`;toast('اكتمل الاستيراد');schedule()}
 async function imHist(rows){IM.e1='';const key=x=>NZ(x).replace(/\s+/g,' '),pm={},phm={};list('customers').forEach(p=>{pm[key(p.name)]=p;const m=mobN(p.phone);if(m.length>=9)phm[m]=p});
   const g={};let miss=0,ln=0,n=0,err=0,i=0;
   rows.forEach(x=>{if(!x.date||!x.item)return;const m=x.phone&&x.phone.length>=9?phm[x.phone]:null,p=m||(x.party?pm[key(x.party)]:null);if(!p){miss++;return}ln++;
@@ -1393,7 +1406,7 @@ async function imHist(rows){IM.e1='';const key=x=>NZ(x).replace(/\s+/g,' '),pm={
     const hist=Object.values(old).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.no).localeCompare(String(a.no),'en',{numeric:true}));
     try{await put('customers',id,{...p,hist},1);n++}catch(e){err++;if(!IM.e1)IM.e1=String(e&&(e.code||e.message)||e);if(e&&e.code==='expired')break}}
   IM.busy=false;IM.res=`<b>اكتمل:</b> أُضيف سجل الزيارات السابقة إلى <b>${n}</b> عميل (${ln} سطر)${miss?` · ${miss} سطر بدون عميل مطابق تُرك`:''}${err?` · <span style="color:var(--brickink)">تعذّر حفظ ${err} (${esc(IM.e1||'')})</span>`:''}. يظهر في بطاقة العميل ← «زيارات سابقة»، ولا يدخل التقارير ولا الولاء ولا الصندوق. إعادة رفع الملف نفسه لا تكرر شيئًا.`;toast('اكتمل الاستيراد');schedule()}
-async function imRun(){if(IM.busy)return;const T=IM.type,rows=IM.rows.map(imRow);IM.busy=true;IM.res='';schedule();if(T==='hist')return imHist(rows);let add=0,skip=0,err=0,np=0,ob=0,i=0;
+async function imRun(){if(IM.busy)return;const T=IM.type,rows=IM.rows.map(imRow);IM.busy=true;IM.res='';schedule();if(T==='hist')return imHist(rows);if(T==='prev')return imPrev(rows);let add=0,skip=0,err=0,np=0,ob=0,i=0;
   const key=x=>NZ(x).replace(/\s+/g,' ');const now=new Date().toISOString();
   const P=(T==='purchases'||T==='suppliers')?'suppliers':'customers',pmap={},phm={};list(P).forEach(p=>{pmap[key(p.name)]=p;const m=mobN(p.phone);if(m.length>=9)phm[m]=p});
   const go=async(col,id,d)=>{try{await put(col,id,d,1);return 1}catch(e){err++;if(e&&/quota/.test(e.code||''))throw e;return 0}};
@@ -2571,12 +2584,12 @@ const custByPh=p=>{const n=phN(p);return n.length>=9?list('customers').find(c=>p
 const cInv=id=>id?list('invoices').filter(d=>d.partyId===id&&d.status!=='void'&&!d.opening):[];
 const loyCfg=()=>{const c=cfg();return c.loyOn==='1'?{n:Math.max(2,+c.loyN||10),t:c.loyT==='amt'?'amt':'pct',v:Math.max(0,+c.loyV||0)}:null};
 const loyTxt=L=>L.t==='pct'?'خصم '+qf(L.v)+'%':'خصم '+fmt(L.v);
-function loyOf(id){const L=loyCfg();if(!L||!id)return null;const iv=cInv(id),rt={};iv.filter(d=>d.ret).forEach(d=>rt[d.refId]=1);const vis=iv.filter(d=>!d.ret&&!rt[d.id]&&totals(d).total>0).length,used=iv.filter(d=>!d.ret&&d.loy).length;return{vis,used,avail:Math.max(0,Math.floor(vis/L.n)-used),cur:vis%L.n,n:L.n,L}}
+function loyOf(id){const L=loyCfg();if(!L||!id)return null;const iv=cInv(id).filter(d=>!d.prev),rt={};iv.filter(d=>d.ret).forEach(d=>rt[d.refId]=1);const vis=iv.filter(d=>!d.ret&&!rt[d.id]&&totals(d).total>0).length,used=iv.filter(d=>!d.ret&&d.loy).length;return{vis,used,avail:Math.max(0,Math.floor(vis/L.n)-used),cur:vis%L.n,n:L.n,L}}
 function sessOf(id){const o={};cInv(id).forEach(d=>{const sg=d.ret?-1:1;(d.items||[]).forEach(l=>{const q=Math.abs(+l.qty||0)*sg;if(l.sessUse)o[l.sessUse]=r2((o[l.sessUse]||0)-q);else if(l.sessFor&&+l.sessN>0)o[l.sessFor]=r2((o[l.sessFor]||0)+q*(+l.sessN))})});return o}
 const sessTxt=o=>Object.entries(o).filter(([,n])=>n>0).map(([k,n])=>((S.products[k]||{}).name||'خدمة')+': '+qf(n)).join('، ');
 const custDue=id=>r2(sum(cInv(id).filter(d=>!d.ret),d=>Math.max(0,due(d))));
 function custVis(id){const c=S.customers[id];if(!c)return[];const H=(c.hist||[]).map(v=>({d:v.d,no:v.no,t:+v.t||0,s:(v.s||[]).map(x=>[x.n,+x.q||0]),old:1}));
-  const N=cInv(id).filter(d=>!d.ret).map(d=>({d:d.date,no:d.no,t:totals(d).total,s:(d.items||[]).map(l=>[l.name,+l.qty||0])}));
+  const N=cInv(id).filter(d=>!d.ret&&!d.prev).map(d=>({d:d.date,no:d.no,t:totals(d).total,s:(d.items||[]).map(l=>[l.name,+l.qty||0])}));
   return[...N,...H].sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.no).localeCompare(String(a.no),'en',{numeric:true}))}
 function posHist(){const id=POS.party,c=S.customers[id];if(!c)return;const A=custVis(id),V=A.filter(v=>v.t>=0),sv={};V.forEach(v=>v.s.forEach(([n,q])=>sv[n]=(sv[n]||0)+q));
   const top=Object.entries(sv).sort((a,b)=>b[1]-a[1]).slice(0,5),nOld=V.filter(v=>v.old).length,first=V.length?V[V.length-1].d:'';
